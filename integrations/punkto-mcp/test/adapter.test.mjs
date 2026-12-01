@@ -223,3 +223,62 @@ test('local CPU distribution, fetch counts and response character/token measurem
   t.diagnostic(JSON.stringify({tool:name,iterations:samples.length,cpu_ms:{min:sorted[0],median:(sorted[14]+sorted[15])/2,p95:sorted[Math.ceil(.95*sorted.length)-1],max:sorted.at(-1)},over_10_ms:samples.filter(x=>x>10).length,samples_ms:samples,fetch_counts:fetches,json_chars:json.length,rough_tokens:Math.ceil(json.length/4),duplicated_mcp_json_chars:JSON.stringify(result).length}));
  }
 });
+
+test('M10 spatial cell, provenance and parent navigation preserve raw bytes', async () => {
+ const { decodeRecord, unb64 } = await import('../../../pwa/punkti/carrier.js');
+ const { decode_xy } = await import('../../../pwa/punkti/spatial.js');
+ const { hex } = await import('../src/hash.js');
+ const { metadata } = await import('../src/records.js');
+ const result = data(await tool('read_place'));
+ const { height_note, xy, z, ...cell } = result.spatial;
+ assert.equal(xy, 's00000000000'); assert.equal(z, '0');
+ assert.deepEqual(cell, decode_xy(xy));
+ assert.ok(cell.lat_min <= 0 && cell.lat_max >= 0 && cell.lon_min <= 0 && cell.lon_max >= 0);
+ assert.equal(cell.lat, (cell.lat_min + cell.lat_max) / 2);
+ assert.equal(cell.lon, (cell.lon_min + cell.lon_max) / 2);
+ assert.ok(Math.abs(cell.lat) < 0.000001 && Math.abs(cell.lon) < 0.000001);
+ assert.match(height_note, /WGS84 ellipsoidal height.*not ground elevation/);
+ for (const record of result.records) {
+  const bytes = fixtures.get(new URL(record.record_url).pathname);
+  const atom = decodeRecord(bytes).atom;
+  const direct = data(await tool('get_record', { sha256: record.record_sha256 }));
+  assert.equal(direct.spatial, undefined);
+  for (const value of [record, direct, await metadata(bytes)]) {
+   assert.match(value.signer_public_key, /^[0-9a-f]{64}$/);
+   assert.equal(value.signer_public_key, hex(unb64(atom.pk)));
+   assert.equal(value.signature_algorithm, atom.alg);
+   assert.equal(value.signature_verification, 'not_performed_by_adapter');
+   assert.deepEqual(Object.keys(value).filter(k => /sig|base64/.test(k)).sort(),
+    ['signature_algorithm', 'signature_verification', 'signer_public_key']);
+  }
+  if (record.role === 'reply') {
+   assert.equal(record.reply_to_sha256, first.sha256);
+   assert.equal(record.reply_to_record_url, result.origin + `/publication/records/${first.sha256.slice(0, 2)}/${first.sha256}`);
+  } else {
+   assert.equal(record.reply_to_sha256, undefined); assert.equal(record.reply_to_record_url, undefined);
+  }
+ }
+ const rawResult = data(await tool('get_record', { sha256: first.sha256, include_raw: true }));
+ assert.deepEqual(Buffer.from(rawResult.record_base64, 'base64'), Buffer.from(raw));
+});
+
+test('M10 parent lookup covers entries beyond limit without extra fetches', async () => {
+ // The captured leaf starts with the reply, followed by its parent.
+ assert.equal(leaf.records[0].sha256, second.sha256);
+ const result = data(await tool('read_place', { limit: 1 }));
+ assert.equal(result.records.length, 1);
+ assert.equal(result.records[0].reply_to_sha256, first.sha256);
+ assert.equal(calls.length, 12);
+});
+
+test('M10 discovery starts with welcome conversation and fetches nothing', async () => {
+ const result = data(await tool('discover_places'));
+ assert.equal(result.count, 5);
+ assert.equal(result.places[0].h, 's00000000000_0');
+ assert.equal(result.places[0].kind, 'welcome_conversation');
+ assert.match(result.caveat, /first entry is the Null Island welcome conversation/);
+ assert.match(result.caveat, /remaining entries are Punkto operator QA/);
+ assert.doesNotMatch(result.caveat, /All listed records are/);
+ assert.equal(result.spatial, undefined);
+ assert.equal(calls.length, 0);
+});
