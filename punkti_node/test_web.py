@@ -96,6 +96,28 @@ class WebTests(unittest.TestCase):
         raw = self.get('/lib/vendor.js', headers={'Accept-Encoding': 'gzip'})[2]
         self.assertTrue(gzip.decompress(raw).endswith(b'//v2\n'))
 
+    def test_explicit_gzip_overrides_wildcard(self):
+        big = b'const app = 1;\n' * 400
+        (self.web / 'big.js').write_bytes(big)
+        for value, accepted in [
+            ('*;q=1, gzip;q=0', False),
+            ('*;q=0, gzip;q=1', True),
+            ('gzip;q=0, *;q=1', False),
+            ('gzip;q=1, *;q=0', True),
+        ]:
+            with self.subTest(accept_encoding=value):
+                status, headers, raw = self.get('/big.js', headers={'Accept-Encoding': value})
+                self.assertEqual(status, 200)
+                self.assertEqual(headers['Vary'], 'Accept-Encoding')
+                self.assertIn('no-store', headers['Cache-Control'])
+                self.assertEqual(int(headers['Content-Length']), len(raw))
+                if accepted:
+                    self.assertEqual(headers['Content-Encoding'], 'gzip')
+                    self.assertEqual(gzip.decompress(raw), big)
+                else:
+                    self.assertNotIn('Content-Encoding', headers)
+                    self.assertEqual(raw, big)
+
     def test_confinement(self):
         for path in ['/../secret', '/%2e%2e/secret', '/%252e%252e/secret', '/escape', '/%2fetc/passwd', '/dir/../../secret', '/missing.js', '/%00']:
             self.assertIn(self.get(path)[0], (400, 404), path)

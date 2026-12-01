@@ -47,12 +47,15 @@ class StaticWeb:
     def _accepts_gzip(handler):
         headers = getattr(handler, 'headers', None)
         value = headers.get('Accept-Encoding', '') if headers is not None else ''
+        accepted = {}
         for part in value.split(','):
             token, _, params = part.strip().partition(';')
-            if token.strip().lower() in ('gzip', '*'):
+            token = token.strip().lower()
+            if token in ('gzip', '*'):
                 q = params.strip().lower()
-                return not (q.startswith('q=') and q[2:].strip() in ('0', '0.0', '0.00', '0.000'))
-        return False
+                accepted.setdefault(token, not (q.startswith('q=') and q[2:].strip() in ('0', '0.0', '0.00', '0.000')))
+        # An explicit gzip preference takes precedence over the wildcard.
+        return accepted.get('gzip', accepted.get('*', False))
 
     def _resolve(self, root, decoded):
         if not decoded.startswith('/') or decoded.startswith('//') or '\\' in decoded or '\x00' in decoded or '..' in decoded.split('/') or '%' in decoded:
