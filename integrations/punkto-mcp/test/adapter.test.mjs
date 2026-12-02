@@ -271,6 +271,44 @@ test('M10 parent lookup covers entries beyond limit without extra fetches', asyn
  assert.equal(calls.length, 12);
 });
 
+async function m10PublicationWithRecords(records) {
+ // Rehash the modified leaf and its ancestors so only the parent reference is under test.
+ const modified = new Map(fixtures);
+ let child;
+ for (let depth = 10; depth >= 2; depth--) {
+  const prefix = 's00000000000'.slice(0, depth);
+  const bytes = new TextEncoder().encode(JSON.stringify({ v: leaf.v, prefix,
+   children: child ? { ['s00000000000'.slice(0, depth + 1)]: child } : {},
+   packs: [], records: depth === 10 ? records : [] }));
+  child = await sha256Hex(bytes);
+  modified.set(`/publication/h/${[...prefix].join('/')}/${child}.json`, bytes);
+ }
+ const manifest = new TextEncoder().encode(JSON.stringify({ v: leaf.v, seq: root.seq,
+  prev: null, index: { s0: child }, record_count: records.length, pack_count: 0 }));
+ const head = await sha256Hex(manifest);
+ modified.set(`/publication/manifests/${head}.json`, manifest);
+ modified.set('/publication/root.json', new TextEncoder().encode(JSON.stringify({ ...root, head })));
+ responder = u => modified.has(u.pathname) ? new Response(modified.get(u.pathname)) : new Response(null, { status: 404 });
+}
+
+test('M10 malformed parent digest beyond limit is corrupt publication data', async () => {
+ await m10PublicationWithRecords([second, { ...first, sha256: 'malformed' }]);
+ await error('read_place', { limit: 1 }, 'corrupt_object');
+ assert.equal(calls.length, 12);
+});
+
+test('M10 reply with parent absent from leaf omits parent navigation', async () => {
+ await m10PublicationWithRecords([second]);
+ const result = data(await tool('read_place', { limit: 1 }));
+ assert.equal(result.records.length, 1);
+ const reply = result.records[0];
+ assert.equal(reply.role, 'reply');
+ assert.equal(reply.reply_to_mid, first.mid);
+ assert.equal(Object.hasOwn(reply, 'reply_to_sha256'), false);
+ assert.equal(Object.hasOwn(reply, 'reply_to_record_url'), false);
+ assert.equal(calls.length, 12);
+});
+
 test('M10 discovery starts with welcome conversation and fetches nothing', async () => {
  const result = data(await tool('discover_places'));
  assert.equal(result.count, 5);

@@ -50,9 +50,10 @@ export async function readPlace({ h = DEFAULT_H, limit = 4 } = {}, options) {
       const bytes = await client.get('record', reference(entry.sha256));
       const decoded = await metadata(bytes);
       const parent = decoded.reply_to_mid && entriesByMid.get(decoded.reply_to_mid);
+      const parentRef = parent ? reference(parent.sha256) : undefined;
       records.push({ h: entry.h, mid: entry.mid, ...decoded,
         ...(decoded.mid && decoded.mid !== entry.mid ? { mid_matches_leaf: false } : {}),
-        ...(parent ? { reply_to_sha256: parent.sha256, reply_to_record_url: client.url('record', parent.sha256) } : {}),
+        ...(parent ? { reply_to_sha256: parent.sha256, reply_to_record_url: client.url('record', parentRef) } : {}),
         record_sha256: entry.sha256, record_url: client.url('record', entry.sha256), record_bytes: bytes.length });
     }
     return { h, spatial, records, publication_root: root.head, root_seq: root.seq, publication_head: root.head,
