@@ -77,18 +77,18 @@ test('M6 initialize and exactly three tools with discover limit schema and truth
 test('M6 discovery has distinct canonical addresses, exact projection and verbatim caveats', async () => {
   const catalog = JSON.parse(await readFile(new URL('../src/catalog.json', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(catalog).sort(), ['v', 'places', 'snapshot', 'caveat'].sort());
-  assert.equal(catalog.places.length, 5);
+  assert.equal(catalog.places.length, 6);
   for (const place of catalog.places) {
     assert.deepEqual(Object.keys(place).sort(),
       ['h', 'title', 'hint', 'kind', 'record_sha256', 'mid', 'published_at', 'approx_position'].sort());
   }
   const result = data(await tool('discover_places'));
-  assert.equal(result.count, catalog.places.length);
+  assert.equal(result.count, 5);
   assert.ok(result.count > 0 && result.count <= 5);
   assert.equal(new Set(result.places.map(p => p.h)).size, result.count);
   assert.deepEqual(result.snapshot, catalog.snapshot);
   assert.equal(result.caveat, catalog.caveat);
-  assert.deepEqual(result.places, catalog.places.map(({ mid, published_at, ...place }) => place));
+  assert.deepEqual(result.places, catalog.places.slice(0, 5).map(({ mid, published_at, ...place }) => place));
   for (const [i, place] of result.places.entries()) {
     assert.doesNotThrow(() => parse_h(place.h));
     assert.match(place.record_sha256, /^[0-9a-f]{64}$/);

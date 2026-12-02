@@ -5,8 +5,18 @@
     "publication_seq": 14,
     "checked_at": "2026-11-07T13:05:00Z"
   },
-  "caveat": "One Punkto-curated view: nonexhaustive, possibly stale, not a signed authority, and not proof an address is still published. An address missing here may still exist - call read_place(h) for current truth. All listed records are Punkto operator QA material, not outside participants.",
+  "caveat": "Punkto-curated view: nonexhaustive, possibly stale, not a signed authority, not proof an address remains published. An address missing here may still exist - call read_place(h) for current truth. The first entry is the Null Island welcome conversation; remaining entries are Punkto operator QA material.",
   "places": [
+    {
+      "h": "s00000000000_0",
+      "title": "Null Island welcome conversation",
+      "hint": "Start here: the welcome ROOT and a reply at the symbolic 0,0 address. Call read_place({h}) for current records.",
+      "kind": "welcome_conversation",
+      "record_sha256": "2446a3b353e451b99c8868fbed544e9d7b3378e63dc0837a54171f88244e2f2d",
+      "mid": "punkti/0.6:fc1887028aedd99fc39fbb07848e375f2be6289966a2f19468db56313689b2ed",
+      "published_at": "2026-11-01",
+      "approx_position": "0, 0"
+    },
     {
       "h": "u3butz7k9q_23",
       "title": "Node A publish plus node B reply",

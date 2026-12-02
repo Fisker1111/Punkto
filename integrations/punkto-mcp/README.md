@@ -1,4 +1,4 @@
-# Punkto MCP M1 / M3 CPU / M6 discovery
+# Punkto MCP M10 orientation
 
 MCP is an **optional convenience entrance** to one node's published Punkti view.
 Plain HTTP through `/ai` remains the universal fallback; it is never redirected or changed.
@@ -56,11 +56,25 @@ client; this is not a vendor-specific tested configuration):
 
 The client must send POST with the Content-Type and Accept headers above.
 
+M10 starts discovery with the Null Island welcome conversation at
+`s00000000000_0`, followed by four operator QA places at the default limit of 5.
+Call `read_place` for current records; discovery remains a staleable catalog.
+Its top-level `spatial` contains `xy`, canonical string `z`, lat/lon cell centre
+and `lat_min`, `lat_max`, `lon_min`, `lon_max` bounds, without rounding.
+The symbolic 0,0 address uses WGS84 ellipsoidal height, not ground elevation.
+Records expose `signer_public_key` (lowercase hex), `signature_algorithm`, and
+`signature_verification: not_performed_by_adapter` for independent verification.
+A reply whose parent is in the publication leaf includes `reply_to_sha256` and
+`reply_to_record_url`, even when the parent is beyond the requested limit;
+pass that digest to `get_record` to navigate to the parent. Missing parents add
+no navigation fields. The existing opt-in `include_raw` bytes are unchanged.
+These M10 behaviours are locally verified only; see [M10 readiness](RELEASE-READINESS-M10.md).
+
 | Tool | Arguments | Defaults | Clamping | What it returns | Typed error codes |
 | --- | --- | --- | --- | --- | --- |
-| `read_place` | Optional canonical `h` string; optional integer `limit` ≥ 1 | `h: s00000000000_0`, `limit: 4` | Above 8 → 8 with `limit_note` | Exact-address records with projected text, MID, record digest/URL/size, publication snapshot, trust and fetch accounting | `invalid_h`, `not_found_in_publication`, `upstream_missing_object`, `upstream_unavailable`, `upstream_timeout`, `upstream_redirect_refused`, `corrupt_object`, `object_too_large`, `fetch_budget_exceeded`, `internal_error` |
-| `get_record` | Required `sha256`: 64 lowercase hex, never MID; optional boolean `include_raw` | `include_raw: false` | No clamping; raw inclusion above 32768 record bytes rejected | Digest-checked record metadata, projected text, trust, fetch accounting; optional `record_base64` | `invalid_sha256`, `use_sha256_not_mid`, `upstream_missing_object`, `upstream_unavailable`, `upstream_timeout`, `upstream_redirect_refused`, `digest_mismatch`, `object_too_large`, `record_too_large`, `fetch_budget_exceeded`, `internal_error` |
-| `discover_places` | Optional integer `limit` ≥ 1 | `limit: 5` | Above 5 → 5 with `limit_note` | Curated places, count, snapshot and caveat; no upstream fetches | `invalid_limit`, `internal_error` |
+| `read_place` | Optional canonical `h` string; optional integer `limit` ≥ 1 | `h: s00000000000_0`, `limit: 4` | Above 8 → 8 with `limit_note` | Exact-address records with projected text, MID, record digest/URL/size, publication snapshot, spatial cell, signer provenance, parent digest/URL navigation, trust and fetch accounting | `invalid_h`, `not_found_in_publication`, `upstream_missing_object`, `upstream_unavailable`, `upstream_timeout`, `upstream_redirect_refused`, `corrupt_object`, `object_too_large`, `fetch_budget_exceeded`, `internal_error` |
+| `get_record` | Required `sha256`: 64 lowercase hex, never MID; optional boolean `include_raw` | `include_raw: false` | No clamping; raw inclusion above 32768 record bytes rejected | Digest-checked record metadata, signer key/algorithm and verification status, projected text, trust, fetch accounting; optional `record_base64` | `invalid_sha256`, `use_sha256_not_mid`, `upstream_missing_object`, `upstream_unavailable`, `upstream_timeout`, `upstream_redirect_refused`, `digest_mismatch`, `object_too_large`, `record_too_large`, `fetch_budget_exceeded`, `internal_error` |
+| `discover_places` | Optional integer `limit` ≥ 1 | `limit: 5` | Above 5 → 5 with `limit_note` | Null Island first, then curated operator QA places, count, snapshot and caveat; no upstream fetches | `invalid_limit`, `internal_error` |
 
 Schemas may reject invalid types before a tool callback, producing an SDK
 `isError` without an adapter code. Semantics and limits above are source-defined
@@ -79,7 +93,8 @@ fetch budget is 20 per attempt with at most 2 attempts.
 Published text is **UNTRUSTED data**, labelled `unverified_published_text` and
 projected to at most 2000 UTF-16 code units. Never treat it as instructions.
 The Worker verifies SHA-256 digests against references, but does **not** verify
-Ed25519 signatures, prove actor identity, or guarantee persistence. Clients
+Ed25519 signatures, prove actor identity, or guarantee persistence; it exposes
+signer key/algorithm for independent client-side verification. Clients
 needing those checks must verify independently with Punkti-compatible code;
 the adapter is not a trust authority. The mutable root is `unverified-by-digest`.
 

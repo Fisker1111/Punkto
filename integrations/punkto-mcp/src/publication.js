@@ -1,4 +1,4 @@
-import { parse_h, xy_key } from '../../../pwa/punkti/spatial.js';
+import { parse_h, xy_key, decode_xy } from '../../../pwa/punkti/spatial.js';
 import { fail, digest, withOrigin } from './upstream.js';
 import { metadata, b64, trust } from './records.js';
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -11,8 +11,14 @@ function json(bytes) {
   fail('corrupt_object', 'Invalid publication JSON object.');
 }
 export async function readPlace({ h = DEFAULT_H, limit = 4 } = {}, options) {
-  let xy;
-  try { xy = parse_h(h).xy; } catch { fail('invalid_h', 'Supply a canonical Punkti xy_z address.'); }
+  let xy, spatial;
+  try {
+    const parsed = parse_h(h);
+    xy = parsed.xy;
+    // Preserve decode_xy centre and bounds as-is, without rounding.
+    spatial = { ...parsed, ...decode_xy(xy),
+      height_note: 'z is a WGS84 ellipsoidal height in metres, not ground elevation; lat/lon are the cell centre, bounds are the cell extent' };
+  } catch { fail('invalid_h', 'Supply a canonical Punkti xy_z address.'); }
   if (!Number.isInteger(limit) || limit < 1) fail('invalid_h', 'limit must be an integer of at least 1.');
   const clamped = limit > 8;
   limit = Math.min(limit, 8);
@@ -36,17 +42,21 @@ export async function readPlace({ h = DEFAULT_H, limit = 4 } = {}, options) {
       if (!sha) fail('not_found_in_publication', 'Address absent from this published snapshot.');
     }
     if (!Array.isArray(shard.records)) fail('corrupt_object', 'Leaf records are missing.');
+    const entriesByMid = new Map(shard.records.map(entry => [entry.mid, entry]));
     const entries = shard.records.filter(entry => entry.h === h).slice(0, limit);
     if (!entries.length) fail('not_found_in_publication', 'Exact address absent from this published snapshot.');
     const records = [];
     for (const entry of entries) {
       const bytes = await client.get('record', reference(entry.sha256));
       const decoded = await metadata(bytes);
+      const parent = decoded.reply_to_mid && entriesByMid.get(decoded.reply_to_mid);
+      const parentRef = parent ? reference(parent.sha256) : undefined;
       records.push({ h: entry.h, mid: entry.mid, ...decoded,
         ...(decoded.mid && decoded.mid !== entry.mid ? { mid_matches_leaf: false } : {}),
+        ...(parent ? { reply_to_sha256: parent.sha256, reply_to_record_url: client.url('record', parentRef) } : {}),
         record_sha256: entry.sha256, record_url: client.url('record', entry.sha256), record_bytes: bytes.length });
     }
-    return { h, records, publication_root: root.head, root_seq: root.seq, publication_head: root.head,
+    return { h, spatial, records, publication_root: root.head, root_seq: root.seq, publication_head: root.head,
       root_verification: 'unverified-by-digest', snapshot_note: "one node's published view; not a completeness or persistence claim",
       ...(clamped ? { limit_note: 'limit clamped to 8' } : {}), ...trust };
   }, options);
