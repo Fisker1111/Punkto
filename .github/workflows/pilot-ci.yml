@@ -59,6 +59,7 @@ jobs:
       - name: Punkti 0.6 protocol/vector suites
         run: |
           node pwa/test-punkti-vectors.mjs
+          node pwa/test-spatial-only-agreement.mjs
           node pwa/test-punkti-publication.mjs
           node pwa/test-spatial-xy-z.mjs
 
