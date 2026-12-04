@@ -17,6 +17,38 @@ commercial provider** selling managed service on top of it: no monopoly on
 addresses, no pay-to-own address, no closed Layer-3 feature, no artificial
 captivity (CEO.md §21). Provider independence is a feature; persistence requires
 maintained replication and archives, with no unique eternal-persistence claim.
+
+### Self-host current 0.6 over HTTP (node only)
+
+From this checkout, with Python 3.12 and the dependencies installed:
+
+```sh
+python3 -m pip install -r node/requirements.txt
+PUNKTO_WEB_ENABLED=false PUNKTO_HOST=127.0.0.1 PUNKTO_PORT=8000 \
+  PUNKTO_DATA_DIR="$PWD/node-data-a" python3 -m punkti_node
+```
+
+In another terminal, start an independent store that replicates A's publication
+using only a numeric-IP HTTP base (no dynamic mesh peers):
+
+```sh
+PUNKTO_WEB_ENABLED=false PUNKTO_HOST=127.0.0.1 PUNKTO_PORT=8001 \
+  PUNKTO_DATA_DIR="$PWD/node-data-b" PUNKTO_PEERS='' \
+  PUNKTO_STATIC_PEERS=http://127.0.0.1:8000/publication python3 -m punkti_node
+```
+
+A starts empty; B copies accepted published records once A has any. For reads
+with A stopped, serve `node-data-a/publication` using a separate static HTTP
+server and point B at that server's base. No TLS, DNS, founder service or registry
+is needed at runtime. See [self-hosting](docs/self-hosting-node.md) for Docker,
+static serving and configuration, and the [executable proof](docs/evidence/issue-81/http-only-node-proof.md).
+
+| Path | Status / transport |
+| --- | --- |
+| Current Punkti 0.6 node-only | Static publication GET + independent verification; plain HTTP sufficient; mesh optional |
+| Current Punkto PWA | Static-first browser client + `/submit`; HTTPS for browser crypto/geolocation except localhost |
+| Legacy relay/PWA instructions below | Earlier `/atom`, `/feed`, `/latest` and 3D-address model; not current 0.6 setup |
+
 <!-- Current 0.6 addition: end -->
 
 > A coordinate in reality that can carry meaning.
@@ -167,7 +199,9 @@ Also of interest:
 
 ---
 
-## Quick start
+## Quick start (legacy relay/PWA)
+
+These historical defaults are not the current 0.6 path above.
 
 ### Run the PWA locally
 
@@ -357,7 +391,9 @@ Start with [`CONTRIBUTING.md`](CONTRIBUTING.md). For security issues, see [`SECU
 
 Run the generic Punkti 0.6-draft Mesh Docker node with one YAML config and a
 persistent volume. See the [self-hosting guide](docs/self-hosting-node.md) for
-first start, peers, spatial subscriptions, backups and upgrades. This packages
+first start, HTTP-only static replication, optional mesh peers, spatial
+subscriptions, backups and upgrades. TLS is local policy for node replication;
+the PWA needs HTTPS for browser crypto/geolocation except localhost. This packages
 the draft Mesh reference without changing carrier, wire or validation semantics.
 
 ## Docker = Punkto node

@@ -39,7 +39,8 @@ apply to that dedicated data directory only.
 
 The complete, commented canonical schema is in
 [`node-config.example.yml`](../node-config.example.yml). Copy it without removing
-comments. The following is the complete configuration with field guidance:
+comments. The following covers mesh and storage configuration; publication and
+web settings are listed below:
 
 ```yaml
 node:
@@ -65,6 +66,20 @@ logging:
 branding:
   display_name: Punkti Node    # Public status display label only.
 ```
+
+Publication and node-only settings (defaults from `punkti_node/config.py`):
+
+| Key | Default / environment override |
+| --- | --- |
+| `replication.static_peers` | `[]`; publication base URLs; `PUNKTO_STATIC_PEERS` (comma-separated) |
+| `publication.enabled` | `true`; `PUNKTO_PUBLICATION_ENABLED` |
+| `publication.path` | `null` resolves to `<storage.data_path>/publication`; `PUNKTO_PUBLICATION_PATH` |
+| `publication.packs` | `false`; optional immutable packs; `PUNKTO_PUBLICATION_PACKS` |
+| `publication.serve_prefix` | `/publication`; `PUNKTO_PUBLICATION_SERVE_PREFIX` |
+| `bootstrap.nodes` | `[]`; recommendation-only discovery, no automatic connections; `PUNKTO_BOOTSTRAP_NODES` (JSON array) |
+| `write_safety` | Enabled by default; local submission rate, concurrency, batch and disk limits; trusted proxy CIDRs default to `[]`. YAML only, no ENV overrides; see `config.py` `DEFAULTS` for individual limits. |
+| `web.enabled` | `true` in code; node-only example sets `false`; `PUNKTO_WEB_ENABLED` |
+| `web.root` | `/srv/pwa`; `PUNKTO_WEB_ROOT` |
 
 Validate without binding a socket or creating storage:
 
@@ -98,7 +113,9 @@ unknown keys, invalid bounds and invalid origins fail startup clearly.
 Never place credentials in URLs, node descriptions or labels. These operational
 endpoints are unauthenticated and public-safe by field selection. Protect the
 listening interface according to your deployment. TLS termination belongs to an
-operator-managed reverse proxy. The image serves HTTP internally.
+operator-managed reverse proxy when chosen as local policy. The image serves
+plain HTTP internally. TLS MUST NOT be required for node replication or atom
+verification; browser crypto/geolocation needs HTTPS except on localhost.
 
 ### Rename or rehost
 
@@ -128,10 +145,46 @@ response can abort that sync cycle; the next cycle still runs. Request timeout i
 five seconds per outbound request. Large catch-ups or many offline peers can make
 a cycle longer than its interval.
 
-For isolated operation set `peers: []`, restrict the published port to localhost
+For isolated operation set `network.peers: []` and
+`replication.static_peers: []`, restrict the published port to localhost
 (or omit `ports` entirely for container-network-only access), and restrict inbound
 access. An empty peer list prevents outgoing sync but does not disable incoming
 `/push` and `/pull` on reachable interfaces.
+
+## HTTP-only static replication (normative)
+
+A publication URL is a replication peer. Configure B with the reachable numeric
+IP of A's static server (the documentation IP below must be replaced):
+
+```yaml
+web:
+  enabled: false
+network:
+  peers: []
+replication:
+  static_peers: ["http://192.0.2.10:8080"]
+```
+
+Serve **only A's publication directory**, for example on A:
+
+```sh
+python3 -m http.server 8080 --bind 0.0.0.0 --directory /path/to/a-data/publication
+```
+
+A's Punkti daemon may be stopped. B fetches `root.json`, the manifest, shards,
+and signed record objects (or optional packs) with plain HTTP GET, verifies
+hashes/signatures independently, and admits records matching its subscriptions.
+No TLS, DNS, registry or founder origin is needed at runtime once the software
+and publication are available. Installing dependencies or obtaining an image is
+a separate provisioning step. Use `127.0.0.1` only when both processes share the
+same host network; another container needs a reachable address.
+
+Dynamic mesh peers are optional. `network.peers` takes mesh origins;
+`replication.static_peers` takes publication bases, including a path if mounted
+at `/publication`. The worker runs empty mesh synchronization first, then static
+replication, logging unavailable sources and retrying on later cycles. A static
+server must remain available even when the publisher daemon is stopped.
+See the [HTTP-only proof and limits](evidence/issue-81/http-only-node-proof.md).
 
 ### Spatial subscriptions
 

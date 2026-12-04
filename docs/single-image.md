@@ -39,6 +39,13 @@ subscriptions specify the protocol's spatial admission policy.
 | `network.advertise_url` | empty; callback origin, overrides public URL |
 | `network.peers` | `[]`; explicit mesh peer origins |
 | `network.sync_interval_seconds` | `30` |
+| `replication.static_peers` | `[]`; publication base URLs; `PUNKTO_STATIC_PEERS` (comma-separated) |
+| `publication.enabled` | `true`; `PUNKTO_PUBLICATION_ENABLED` |
+| `publication.path` | `null` resolves to `<storage.data_path>/publication`; `PUNKTO_PUBLICATION_PATH` |
+| `publication.packs` | `false`; optional immutable packs; `PUNKTO_PUBLICATION_PACKS` |
+| `publication.serve_prefix` | `/publication`; `PUNKTO_PUBLICATION_SERVE_PREFIX` |
+| `bootstrap.nodes` | `[]`; recommendation-only discovery, no automatic connections; `PUNKTO_BOOTSTRAP_NODES` (JSON array) |
+| `write_safety` | Enabled by default; local submission rate, concurrency, batch and disk limits; trusted proxy CIDRs default to `[]`. YAML only, no ENV overrides; see `config.py` `DEFAULTS` for individual limits. |
 | `subscriptions` | `[{}]` accepts all; `[]` accepts nothing |
 | `subscriptions[].xy_lo`, `xy_hi` | null; inclusive/exclusive XY prefix bounds |
 | `subscriptions[].z_min`, `z_max` | null; inclusive/exclusive canonical decimal Z bounds |
@@ -78,13 +85,29 @@ identity/recovery keys remain intact. Existing relay data is not migrated.
 
 ## TLS and multiple nodes
 
-The container listens plain HTTP on one port. Terminate TLS at Caddy, Traefik,
-or a cloud load balancer and forward the whole origin, including native peer
-routes. HTTPS is required for browser crypto/geolocation except on localhost.
-Set each instance's public/advertised origin and `network.peers` to the other
-instances' origins. Each needs its own data directory. The same image works on
-any domain without rebuilds. Peer synchronization belongs to the node, never
-to the browser. Map tile providers still require internet access.
+### Node-only replication
+
+The container listens plain HTTP on one port. TLS is operator local policy and
+MUST NOT be required for node replication or verification. With
+`web.enabled: false`, `network.peers: []`, and
+`replication.static_peers: ["http://192.0.2.10:8080/publication"]` (replace the
+numeric documentation IP), the node reads static publication objects over plain
+HTTP. No DNS or registry is needed at runtime. A separate static server can serve
+the publication directory after the publisher daemon stops. See the
+[HTTP-only setup](self-hosting-node.md#http-only-static-replication-normative) and
+[proof](evidence/issue-81/http-only-node-proof.md).
+
+Dynamic mesh is optional: configure public/advertised origins and reciprocal
+`network.peers` only when using it. Each instance needs its own data directory.
+
+### PWA in a browser
+
+HTTPS is required for browser crypto/geolocation except on localhost. Terminate
+TLS at an operator-managed Caddy, Traefik or load balancer and forward the whole
+origin. This browser secure-context requirement does not make TLS a protocol
+requirement: the static publication read path works over plain HTTP. The same
+image works on any domain without rebuilds. Peer synchronization belongs to the
+node, never to the browser. Map tile providers still require internet access.
 
 ## Backup, restore, upgrade and rollback
 

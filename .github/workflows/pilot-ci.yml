@@ -118,6 +118,8 @@ jobs:
         run: python3 -m unittest punkti_node.test_write_safety -v
       - name: Run static two-node parity proof
         run: python3 -m unittest punkti_node.test_two_node_parity -v
+      - name: Run HTTP-only independent-store proof
+        run: python3 -m unittest punkti_node.test_http_only_proof -v
       - name: Run end-to-end reference client on two loopback nodes
         run: node pwa/test-ai-first-agent.mjs
       - name: State evidence limits
