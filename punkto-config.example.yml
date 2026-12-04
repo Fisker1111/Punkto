@@ -41,3 +41,14 @@ bootstrap:
   #     base: https://punkto.xyz
   #     publication: https://punkto.xyz/publication
   #     submit: https://punkto.xyz/submit
+
+# Normative static replication; independent of optional network.peers.
+replication:
+  static_peers: []                  # e.g. ["http://192.0.2.10:8080/publication"]
+
+# Immutable publication served over plain HTTP; no TLS requirement for replication.
+publication:
+  enabled: true
+  path: null                       # Resolves to <storage.data_path>/publication.
+  packs: false
+  serve_prefix: /publication
