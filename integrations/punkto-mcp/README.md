@@ -101,9 +101,15 @@ the adapter is not a trust authority. The mutable root is `unverified-by-digest`
 Known limitations:
 
 - Browser/CORS support is limited; see the measured behaviour in the readiness matrix.
-- The discovery catalog is small, manually curated and potentially stale.
+- The discovery catalog is small, manually curated and potentially stale;
+  re-checked 2026-12-08 against both live origins (snapshot equals the
+  canonical apex root; all six catalog digests resolve). Reproduce with
+  `node scripts/recheck-m10.mjs`.
 - The publication nodes can serve different snapshots: catalog snapshot metadata
-  may differ from a fallback read. Re-check the catalog after the node parity rollout.
+  may differ from a fallback read. 2026-12-08 measurement: apex seq 14 vs
+  test2 seq 16 with identical manifest indexes (chain-metadata-only divergence);
+  per-response origin/root reporting is live. Re-check after the node parity
+  rollout with `node scripts/recheck-m10.mjs`.
 - The Worker uses the Cloudflare Workers Free hobby tier, with no business SLA.
 - The Cloudflare CPU budget remains **UNVERIFIED**.
 
@@ -116,6 +122,17 @@ Connection URL shape: `https://<worker>.<subdomain>.workers.dev/mcp`.
 
 The manual GitHub Actions pipeline is **PREPARED**. Nothing is deployed by this
 change and no deployment has been attempted.
+
+## Client compatibility (WAF User-Agent)
+
+Cloudflare's edge WAF currently denies requests whose User-Agent starts with
+`Python-urllib` (HTTP 403, Cloudflare Error 1010) on both endpoints. This is an
+edge rule, not adapter behaviour: the request never reaches the Worker. Clients
+sending any other User-Agent — `python-httpx`, `python-requests`, `curl`,
+`node`, a custom product UA, or no UA at all — are unaffected, including the
+official MCP Python SDK (httpx-based). Blank agents scripted with Python
+`urllib` should set a descriptive `User-Agent` header (for example
+`punkto-mcp-client/1.0`). Measured and reported in CEO-OS #83 (2026-12-08).
 
 ## Tools
 
