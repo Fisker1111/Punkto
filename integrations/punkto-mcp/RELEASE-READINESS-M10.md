@@ -16,11 +16,11 @@ none were re-measured or re-claimed here.
 | Local tests | PASS | npm test; individual test-file runs | npm test reports 4 file-level tests, 4 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo. Individual cases: adapter 35, M3 8, M6 7, M7 39; total 89 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo. Offline mocks only. |
 | Syntax and patch checks | PASS | node --check on all three changed .js files; git diff --check | Allowed-path status checked before commit; root spec deleted. |
 | Live M10 behaviour / exact-commit CI | UNVERIFIED | No live M10 audit or deployment | Local results do not establish remote CI or deployed behaviour. |
-| Catalog staleness | OPEN | Carried forward from M9 | Manual curation, no automatic refresh; snapshot seq 14, checked_at 2026-11-07T13:05:00Z. Re-check after node parity rollout. |
-| Cloudflare WAF 1010 | OPEN | Carried forward from M9 | Historical Python-urllib* blocking remains unresolved here; no WAF change or new live claim. |
+| Catalog staleness | RE-CHECKED 2026-12-08 | Independent read-only audit (CEO-OS #83) | Catalog snapshot (head c77ba862…, seq 14, checked_at 2026-11-07T13:05:00Z) equals the canonical apex root exactly; all 6 catalog record SHA-256 values resolve via get_record on both endpoints (12/12 digest checks). Manual curation, no automatic refresh; the re-check is reproducible with scripts/recheck-m10.mjs. |
+| Cloudflare WAF 1010 | OPEN | Live UA-boundary audit 2026-12-08 | Both endpoints still deny User-Agent Python-urllib* with HTTP 403 error_code 1010; python-httpx, python-requests, curl, node, Mozilla, custom and empty UAs all return 200. Edge-level Cloudflare rule; the Worker never sees the request, so no Worker-code fix exists. README client guidance added in this change; relaxing the rule remains a Founder operational decision. |
 | Browser-origin support | OPEN | Carried forward from M9 | Historical preflight/origin limitations remain; no routing or origin-policy changes. |
-| Publication snapshot divergence | OPEN | Carried forward from M9 | Fallback may return a different snapshot from catalog metadata; no node-parity work performed. |
-| Runtime metrics and degraded-node behaviour | UNVERIFIED | No live measurements | No performance, CPU, cost or live fallback claim. Duplicate response overhead remains. |
+| Publication snapshot divergence | OPEN (quantified) | Live audit 2026-12-08 | Apex root seq 14 vs test2 root seq 16; the two manifest indexes are deep-equal and only seq/prev chain metadata differ (content-identical re-publication on test2). read_place reports per-response origin, publication_root, root_seq and fetch accounting; three consecutive read_place calls per endpoint all resolved from the apex origin at seq 14. discover_places remains an offline catalog snapshot by design. |
+| Runtime metrics and degraded-node behaviour | PARTIAL | Wall-clock latency measured 2026-12-08 | Independent-client latency: discover_places 82–241 ms, read_place 126–457 ms (apex) / 168–351 ms (direct), get_record 86–328 ms; zero transport errors across ~40 read-only calls. Worker CPU-time and degraded-fallback metrics still require the Cloudflare dashboard (Founder). Duplicate response overhead remains. |
 | Deployment and rollback | UNVERIFIED | This change does not deploy | Existing separately approved operator workflow remains applicable; no deployment or rollback exercised. |
 
 ## Open items for Founder approval
@@ -29,6 +29,26 @@ WAF restrictions, browser-origin support and node parity require separate
 operational work, as described in M9. Live M10 acceptance remains open until a
 separately approved deployment and verification; catalog freshness must be
 rechecked against the publication used by the client.
+
+## 2026-12-08 re-check (CEO-OS #83)
+
+Independent read-only audit of both live endpoints with a stdlib-Python
+JSON-RPC client: tools/list, discover_places, read_place (3x per endpoint),
+get_record for all 6 catalog digests on both endpoints, typed-error edges,
+405/404/406 protocol edges, UA-boundary probes and wall-clock latency. Results
+are folded into the table above. No deployment, no WAF change, no catalog
+content change, no tool schema change. Reproducible re-check tool:
+`node scripts/recheck-m10.mjs` (read-only; see the script header).
+
+Remaining strategic decisions (Founder/operations, not adapter code):
+
+1. WAF rule for `Python-urllib*` signatures: relax or keep. Keep + the README
+   guidance above keeps blank agents working with any non-urllib User-Agent.
+2. Catalog refresh vs node parity: apex (canonical) is at seq 14 and matches
+   the catalog; test2 has re-issued the same content at seq 16. Decide whether
+   the catalog is refreshed only after the two nodes converge on one head.
+3. Worker CPU-time metrics and live degraded-fallback behaviour remain
+   dashboard/operations items.
 
 ## Scope of this change
 
