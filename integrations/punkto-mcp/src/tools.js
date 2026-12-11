@@ -56,8 +56,9 @@ export async function invoke(name, args, options) {
     return { isError: true, content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result };
   }
 }
-export function registerTools(server) {
+export function registerTools(server, options) {
   for (const name of Object.keys(schemas)) {
+    if (options?.loopbackOrigin && name === 'discover_places') continue;
     server.registerTool(name, {
       description: descriptions[name],
       // Preserve the advertised integer schema while routing invalid limits to
@@ -65,6 +66,6 @@ export function registerTools(server) {
       inputSchema: name === 'discover_places'
         ? z.object({ limit: discoveryLimit.catch(null).default(5) }) : schemas[name],
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-    }, args => invoke(name, args));
+    }, args => invoke(name, args, options));
   }
 }
