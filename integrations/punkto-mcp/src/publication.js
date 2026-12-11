@@ -1,15 +1,8 @@
 import { parse_h, xy_key, decode_xy } from '../../../pwa/punkti/spatial.js';
 import { fail, digest, withOrigin } from './upstream.js';
 import { metadata, b64, trust } from './records.js';
-const decoder = new TextDecoder('utf-8', { fatal: true });
+import { INDEX_DEPTH, LEAF_DEPTH, reference, readRoot, readManifest, readShard } from './publication-metadata.js';
 const DEFAULT_H = 's00000000000_0';
-function reference(value) {
-  try { return digest(value); } catch { fail('corrupt_object', 'Invalid publication digest reference.'); }
-}
-function json(bytes) {
-  try { const value = JSON.parse(decoder.decode(bytes)); if (value && typeof value === 'object' && !Array.isArray(value)) return value; } catch { /* Typed below. */ }
-  fail('corrupt_object', 'Invalid publication JSON object.');
-}
 export async function readPlace({ h = DEFAULT_H, limit = 4 } = {}, options) {
   let xy, spatial;
   try {
@@ -22,21 +15,17 @@ export async function readPlace({ h = DEFAULT_H, limit = 4 } = {}, options) {
   if (!Number.isInteger(limit) || limit < 1) fail('invalid_h', 'limit must be an integer of at least 1.');
   const clamped = limit > 8;
   limit = Math.min(limit, 8);
-  const leaf = xy_key(xy).slice(0, 10);
+  const leaf = xy_key(xy).slice(0, LEAF_DEPTH);
   return withOrigin(async client => {
-    const root = json(await client.get('root'));
-    reference(root.head);
-    if (root.v !== 'punkti/pub/0.6' || !Number.isSafeInteger(root.seq) || root.seq < 1) fail('corrupt_object', 'Invalid publication root.');
-    const manifest = json(await client.get('manifest', root.head));
-    if (manifest.v !== root.v || manifest.seq !== root.seq || !manifest.index || typeof manifest.index !== 'object' || Array.isArray(manifest.index)) fail('corrupt_object', 'Invalid publication manifest.');
-    let prefix = leaf.slice(0, 2);
+    const root = await readRoot(client);
+    const manifest = await readManifest(client, root);
+    let prefix = leaf.slice(0, INDEX_DEPTH);
     let sha = manifest.index?.[prefix];
     if (!sha) fail('not_found_in_publication', 'Address absent from this published snapshot.');
     let shard;
-    while (prefix.length <= 10) {
-      shard = json(await client.get('shard', reference(sha), prefix));
-      if (shard.v !== root.v || shard.prefix !== prefix) fail('corrupt_object', 'Shard prefix differs from its reference.');
-      if (prefix.length === 10) break;
+    while (prefix.length <= LEAF_DEPTH) {
+      shard = await readShard(client, sha, prefix);
+      if (prefix.length === LEAF_DEPTH) break;
       prefix = leaf.slice(0, prefix.length + 1);
       sha = shard.children?.[prefix];
       if (!sha) fail('not_found_in_publication', 'Address absent from this published snapshot.');

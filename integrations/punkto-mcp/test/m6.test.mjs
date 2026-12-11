@@ -60,11 +60,11 @@ function data(result) {
   return result.structuredContent;
 }
 
-test('M6 initialize and exactly three tools with discover limit schema and truthful description', async () => {
+test('M6 initialize and four tools with discover limit schema and truthful description', async () => {
   const initialized = await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'm6-offline', version: '1' } });
   assert.equal(initialized.serverInfo.name, 'punkto-mcp');
   const { tools } = await rpc('tools/list', {});
-  assert.deepEqual(tools.map(t => t.name), ['read_place', 'get_record', 'discover_places']);
+  assert.deepEqual(tools.map(t => t.name), ['read_place', 'get_record', 'discover_places', 'discover_cells']);
   const discovery = tools[2];
   assert.equal(discovery.inputSchema.properties.limit.type, 'integer');
   assert.equal(discovery.inputSchema.properties.limit.minimum, 1);
@@ -179,4 +179,18 @@ test('M6 default and clamped responses fit amended budgets with compact identica
     t.diagnostic(`${JSON.stringify(args)}: structured=${structured}, whole=${whole}, rough tokens=${Math.ceil(whole / 4)}`);
   }
   assert.equal(calls.length, 0);
+});
+
+test('M11 Worker call uses the actual publication and returns identifier-only discovery', async () => {
+  const globe = data(await tool('discover_cells', { limit: 2 }));
+  assert.equal(globe.mode, 'cells');
+  assert.equal(globe.fetch_count, 2);
+  assert.equal(globe.entries.length, 2);
+  assert.ok(globe.partial && globe.next_cursor);
+  const leaf = data(await tool('discover_cells', { lat: 0, lon: 0, z: '0' }));
+  assert.equal(leaf.mode, 'records');
+  assert.equal(leaf.origin, ORIGINS[0]);
+  assert.ok(leaf.entries.length > 0);
+  assert.ok(leaf.entries.every(row => Object.keys(row).sort().join(',') === 'h,mid,record_sha256'));
+  assert.ok(calls.every(({ url }) => !new URL(url).pathname.includes('/records/')));
 });

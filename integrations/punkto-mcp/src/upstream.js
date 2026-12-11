@@ -114,18 +114,22 @@ export function createUpstream({ origin, fetchImpl = globalThis.fetch, budget = 
   };
 }
 export async function withOrigin(operation, options = {}) {
+  const origins = options.pinnedOrigin ? [options.pinnedOrigin] : ORIGINS;
   let total = 0;
-  for (let attempt = 0; attempt < ORIGINS.length; attempt++) {
-    const client = createUpstream({ ...options, origin: ORIGINS[attempt] });
+  for (let attempt = 0; attempt < origins.length; attempt++) {
+    const client = createUpstream({ ...options, origin: origins[attempt] });
     try {
       const result = await operation(client);
       const stats = client.stats();
       return { ...result, origin: client.origin, ...stats,
         fetch_count: total + stats.fetch_count,
-        budget: { ...stats.budget, attempts: attempt + 1, max_attempts: 2, total_fetches: total + stats.fetch_count } };
+        budget: { ...stats.budget, attempts: attempt + 1, max_attempts: origins.length, total_fetches: total + stats.fetch_count } };
     } catch (error) {
       total += client.stats().fetch_count;
-      if (attempt === ORIGINS.length - 1 || !error.fallback) throw error;
+      if (attempt === origins.length - 1 || !error.fallback) {
+        options.observeFailure?.(client, total, attempt + 1, origins.length);
+        throw error;
+      }
     }
   }
 }

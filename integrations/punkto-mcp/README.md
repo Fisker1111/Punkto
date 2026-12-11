@@ -627,3 +627,27 @@ actor authenticity or the truth of a mutable publication root.
 
 Not implemented: publish, submit, login, LLM, KV/D1/DO, custom domain, production
 hostname, session state, or signature verification.
+
+### Explore occupied cells
+
+`discover_cells({})` begins at Earth and returns occupied depth-2 XY prefixes
+and bounds from one advertised publication snapshot. Follow a returned
+`prefix` (2–10 lowercase characters). Use `depth: 9` to skip consecutive
+single-child levels. The search stops at a fork or leaf, without sweeping
+other branches. A paired WGS84 `lat`, `lon` instead selects the depth-10
+publication cell. The leaf can contain several full XY precisions. Optional
+`z` filters by an exact canonical WGS84 ellipsoidal height string, such as
+`"23"` or `"-1.5"`. Returns preserve the full original `h`.
+
+The response gives the publication head, sequence and origin. Each record
+entry is only `h`, `mid` and `record_sha256`, with no payload or record fetch.
+Call `get_record({sha256, include_raw:true})` to fetch bytes for independent
+carrier and Ed25519 verification. Index integrity, signer verification and a
+record's truth are separate properties.
+
+Pages contain 1–20 entries (default 10) and use stable key order. Repeat the
+same query, including depth and limit, with `next_cursor`. A cursor pins the
+origin and head and is valid only on that snapshot. Restart without it after
+`stale_cursor`. A cursor is a continuation token for public data and gives
+no authorization. A bounded page marks `partial`; absence and upstream
+errors are distinct. An error may have a null head if the root was never read.
