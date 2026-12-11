@@ -19,5 +19,10 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: integrations/punkto-mcp/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing Punkti fixture runtime
+        run: python -m pip install -r ../../node/requirements.txt cryptography PyYAML
       - run: npm ci
       - run: npm test

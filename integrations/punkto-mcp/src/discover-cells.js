@@ -37,7 +37,7 @@ function encodeCursor(fields) {
   return btoa(JSON.stringify(fields)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
-function cursorOf(cursor, query) {
+function cursorOf(cursor, query, loopbackOrigin) {
   if (cursor === undefined) return null;
   let fields;
   try {
@@ -45,7 +45,7 @@ function cursorOf(cursor, query) {
     fields = JSON.parse(atob(cursor.replaceAll('-', '+').replaceAll('_', '/')));
     if (!Array.isArray(fields) || fields.length !== 5 || encodeCursor(fields) !== cursor) throw new Error();
     const [version, origin, head, boundQuery, key] = fields;
-    if (version !== 1 || !ORIGINS.includes(origin) || boundQuery !== JSON.stringify(query)
+    if (version !== 1 || !(loopbackOrigin ? origin === loopbackOrigin : ORIGINS.includes(origin)) || boundQuery !== JSON.stringify(query)
         || typeof key !== 'string' || !(prefixAt(key, key.length) && key.length >= INDEX_DEPTH && key.length <= LEAF_DEPTH || /^[0-9a-f]{64}$/.test(key))) throw new Error();
     reference(head);
     return { origin, head, key };
@@ -130,7 +130,7 @@ export async function discoverCells(args = {}, options) {
   let context = { origin: null, publication_head: null, root_seq: null, fetch_count: 0 };
   try {
     const query = queryOf(args);
-    const cursor = cursorOf(args.cursor, query);
+    const cursor = cursorOf(args.cursor, query, options?.loopbackOrigin);
     return await withOrigin(async client => {
       context = { origin: client.origin, publication_head: null, root_seq: null, fetch_count: 0 };
       const root = await readRoot(client, true);

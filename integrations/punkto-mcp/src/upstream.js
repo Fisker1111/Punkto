@@ -2,6 +2,8 @@ import { sha256Hex } from './hash.js';
 
 export const FETCH_BUDGET = 20;
 export const ORIGINS = Object.freeze(['https://punkto.xyz', 'https://test2.punkto.xyz']);
+const isLoopback = origin => /^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(origin)
+  && Number(origin.split(':').at(-1)) <= 65535;
 const CAP = 1048576;
 export class ToolError extends Error {
   constructor(code, message, fallback = false) {
@@ -52,8 +54,9 @@ async function boundedBytes(response) {
   return bytes;
 }
 // One client belongs to exactly one origin attempt. Budget injection is test-only.
-export function createUpstream({ origin, fetchImpl = globalThis.fetch, budget = FETCH_BUDGET } = {}) {
-  if (!ORIGINS.includes(origin)) fail('unsupported_origin', 'Use a configured publication origin.');
+export function createUpstream({ origin, fetchImpl = globalThis.fetch, budget = FETCH_BUDGET, loopbackOrigin } = {}) {
+  const local = origin === loopbackOrigin && typeof origin === 'string' && isLoopback(origin);
+  if (!local && !ORIGINS.includes(origin)) fail('unsupported_origin', 'Use a configured publication origin.');
   if (!Number.isInteger(budget) || budget < 0 || budget > FETCH_BUDGET) throw new RangeError('budget');
   let fetchCount = 0;
   let verifiedObjects = 0;
@@ -74,7 +77,7 @@ export function createUpstream({ origin, fetchImpl = globalThis.fetch, budget = 
       const address = url(kind, sha, prefix);
       return locked(async () => {
         let bytes;
-        if (kind !== 'root') {
+        if (!local && kind !== 'root') {
           try {
             const cached = await globalThis.caches?.default?.match(address);
             if (cached) bytes = await boundedBytes(cached);
@@ -102,7 +105,7 @@ export function createUpstream({ origin, fetchImpl = globalThis.fetch, budget = 
         if (kind !== 'root') {
           if (await sha256Hex(bytes) !== sha) fail(mismatch, 'Object digest differs from its reference.');
           verifiedObjects++;
-          if (!hit) {
+          if (!local && !hit) {
             try {
               await globalThis.caches?.default?.put(address, new Response(bytes, { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } }));
             } catch { /* Cache failure cannot change publication results. */ }
@@ -114,7 +117,8 @@ export function createUpstream({ origin, fetchImpl = globalThis.fetch, budget = 
   };
 }
 export async function withOrigin(operation, options = {}) {
-  const origins = options.pinnedOrigin ? [options.pinnedOrigin] : ORIGINS;
+  const origins = options.loopbackOrigin ? [options.loopbackOrigin]
+    : options.pinnedOrigin ? [options.pinnedOrigin] : ORIGINS;
   let total = 0;
   for (let attempt = 0; attempt < origins.length; attempt++) {
     const client = createUpstream({ ...options, origin: origins[attempt] });
