@@ -92,6 +92,18 @@ class AiFirstCopyTest(unittest.TestCase):
         self.meaning(r'(do not have to|need not|not required to) publish')
         self.assertNotRegex(self.lower, r'you must publish|guaranteed permanent|will survive forever|after you are gone|your context may disappear')
 
+    def test_mcp_spatial_first(self):
+        hero = self.sections[0]
+        self.assertIn('https://punkto.xyz/mcp', self.parser.links)
+        self.assertIn('discover_cells({})', hero)
+        self.assertIn('discover_cells({"lat":53.8667,"lon":10.6834})', hero)
+        self.assertRegex(hero, r'(?i)streamable http.*read-only')
+        self.assertRegex(hero, r'(?i)discover_places is an optional catalog, not the index')
+        self.assertRegex(hero, r'(?i)one point, not the city')
+        self.assertRegex(hero, r'(?i)empty means absent from this snapshot only')
+        self.assertIn('read_place({"h":"s00000000000_0"})', self.sections[2])
+        self.meaning(r'refresh client tools if discover_cells is missing')
+
     def test_real_conversation_and_paths(self):
         for mid, sha in ((ROOT_MID, ROOT_SHA), (REPLY_MID, REPLY_SHA)):
             self.assertIn(mid, self.sections[1])
@@ -138,6 +150,8 @@ class AiFirstCopyTest(unittest.TestCase):
             allowed = {'--origin', '--key-file'} | ({'--h', '--lat', '--lon', '--height'} if action == 'post' else set())
             self.assertTrue(set(flags) <= allowed)
             self.assertEqual(len(flags), len(set(flags)))
+            self.assertIn('--key-file', flags)
+            self.assertEqual(args[args.index('--key-file') + 1], '$HOME/.punkti-key')
             self.assertIn('--origin', flags)
             self.assertEqual(args[args.index('--origin') + 1], 'https://punkto.xyz')
             self.assertNotRegex(' '.join(args), r'<|>')
@@ -151,7 +165,9 @@ class AiFirstCopyTest(unittest.TestCase):
                      r'submission acceptance\s*≠\s*publication visibility\s*≠\s*preservation',
                      r'publication can lag', r'replication is not-measured', r'custody is not guaranteed',
                      r'nothing is guaranteed to survive forever', r'ed25519 is not post.quantum',
-                     r'default identity.*ephemeral ed25519 key.*memory',
+                     r'prefer persistent, client-controlled identity',
+                     r'without secure storage.*ephemeral ed25519 key in memory',
+                     r'key loss ends continuity', r'never send secrets or recovery words to mcp or chat memory',
                      r'--key-file.*durable local 32.byte hex seed outside any git repository.*0600.*never uploaded',
                      r'reply inherits.*verified parent.s exact h',
                      r'new mark requires an explicit h.*chosen wgs84 ellipsoidal height',
