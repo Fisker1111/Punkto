@@ -163,6 +163,21 @@ test('route boundary: only POST /mcp',async()=>{
  for(const method of ['GET','DELETE','OPTIONS','PUT']) assert.equal((await worker.fetch(new Request('https://unit.workers.dev/mcp',{method}),{},ctx)).status,405);
  const response=await worker.fetch(new Request('https://unit.workers.dev/'),{},ctx);assert.equal(response.status,404);assert.deepEqual(await response.json(),{error:'not_found'});
 });
+test('GET orientation preserves MCP route boundaries',async()=>{
+ const response=await worker.fetch(new Request('https://unit.workers.dev/mcp'),{},ctx);
+ assert.equal(response.status,405);
+ const body=await response.json();
+ assert.equal(body.error,'method_not_allowed');assert.equal(body.allowed_method,'POST');
+ assert.equal(body.entrance,'https://punkto.xyz/ai');assert.equal(typeof body.message,'string');assert.ok(body.message.length>0);
+ for(const method of ['GET','HEAD']) {
+  const redirect=await worker.fetch(new Request('https://unit.workers.dev/MCP',{method}),{},ctx);
+  assert.equal(redirect.status,302);assert.equal(redirect.headers.get('location'),'https://unit.workers.dev/ai');
+ }
+ for(const [pathname,method] of [['/MCP','POST'],['/','GET']]) {
+  const missing=await worker.fetch(new Request('https://unit.workers.dev'+pathname,{method}),{},ctx);
+  assert.equal(missing.status,404);assert.deepEqual(await missing.json(),{error:'not_found'});
+ }
+});
 test('required manifest and shard digest corruption is detected',async()=>{
  for(const segment of ['/manifests/','/h/']) {responder=u=>u.pathname.includes(segment)?new Response('{}'):undefined;await error('read_place',{},'corrupt_object');}
 });
