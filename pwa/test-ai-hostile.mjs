@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { homedir } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { localNode, cli, ROOT } from './test-ai-coldstart.mjs';
@@ -220,8 +221,12 @@ globalThis.fetch = (address, init = {}) => {
   const downloaded = await command(download[0], download.slice(1));
   assert.equal(downloaded.code, 0, downloaded.stderr);
   assert.equal(readFileSync(path.join(node.directory, 'punkto-reply.mjs'), 'utf8'), readFileSync(path.join(ROOT, 'pwa/punkti/punkto-reply.mjs'), 'utf8'));
+  // A real shell expands the documented "$HOME/.punkti-key" argument. The shlex
+  // simulator needs this one bounded expansion; the copy test pins the page literal.
   const pageArgs = action => tokens(lines.find(l => l.startsWith(`node punkto-reply.mjs ${action} `))
-    .replaceAll('https://punkto.xyz', node.base).replaceAll(mids[0], first.mid)).slice(2);
+    .replaceAll('https://punkto.xyz', node.base).replaceAll(mids[0], first.mid))
+    .map(token => token === '$HOME' ? (process.env.HOME || homedir())
+      : token.startsWith('$HOME/') ? (process.env.HOME || homedir()) + token.slice(5) : token).slice(2);
   const helper = async (args, success = true) => {
     const result = await command(process.execPath, ['--import', guard, 'punkto-reply.mjs', ...args]);
     assert.equal(result.code, success ? 0 : 1, result.stdout + result.stderr);
