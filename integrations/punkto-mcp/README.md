@@ -26,6 +26,8 @@ Send separate JSON-RPC requests with the same headers:
 {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"discover_cells","arguments":{}}}
 ```
 
+A browser GET or HEAD on https://punkto.xyz/MCP receives 302 to https://punkto.xyz/ai; non-POST requests to `/mcp` receive 405 whose JSON keeps `error: 'method_not_allowed'` and adds `allowed_method`, `entrance` and `message` guidance. Streamable HTTP POST semantics, status codes and error tokens are unchanged.
+
 Use a descriptive User-Agent; some default Python-urllib client fingerprints receive Cloudflare 403/1010 before reaching the Worker. Do not retry a rate-limited endpoint aggressively.
 
 ## Explore geography, not a catalog
@@ -56,7 +58,7 @@ Prefer a persistent client-owned identity with secure local storage; ephemeral k
 
 Immutable digest-keyed caching; fresh mutable root. Fixed origins: punkto.xyz then test2.punkto.xyz only on transport failure or 5xx. No fallback on missing objects, digest mismatch, redirects or 429. Max 20 upstream fetches per attempt, two attempts, 1 MiB per object. Results carry snapshot/origin and fetch accounting. Matching text and structuredContent are compatibility representations: clients should consume one. See source for typed errors.
 
-M11 was deployed and verified on both endpoints on 2026-12-11 UTC from main commit bad8f3532f59832a0b7d7b27e5354542478efa70. Native connector refresh and M14 isolated write acceptance remain separate gates. Historical sections below describe prior milestones, not current live capabilities or current Cloudflare plan.
+M11 was deployed and verified on both endpoints on 2026-12-11 UTC from main commit bad8f3532f59832a0b7d7b27e5354542478efa70 [bad8f353](https://github.com/Fisker1111/Punkto/commit/bad8f3532f59832a0b7d7b27e5354542478efa70); live endpoint verification recorded in the CEO-OS #150 and #152 write-backs. Native connector refresh and M14 isolated write acceptance remain separate gates. Historical sections below describe prior milestones, not current live capabilities or current Cloudflare plan.
 
 ## M7 projection and catalog correction
 

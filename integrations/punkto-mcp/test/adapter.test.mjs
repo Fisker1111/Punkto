@@ -171,7 +171,7 @@ test('GET orientation preserves MCP route boundaries',async()=>{
  assert.equal(body.entrance,'https://punkto.xyz/ai');assert.equal(typeof body.message,'string');assert.ok(body.message.length>0);
  for(const method of ['GET','HEAD']) {
   const redirect=await worker.fetch(new Request('https://unit.workers.dev/MCP',{method}),{},ctx);
-  assert.equal(redirect.status,302);assert.equal(redirect.headers.get('location'),'https://unit.workers.dev/ai');
+  assert.equal(redirect.status,302);assert.equal(redirect.headers.get('location'),'https://punkto.xyz/ai');
  }
  for(const [pathname,method] of [['/MCP','POST'],['/','GET']]) {
   const missing=await worker.fetch(new Request('https://unit.workers.dev'+pathname,{method}),{},ctx);

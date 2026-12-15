@@ -3,7 +3,7 @@ export default {
   async fetch(request, env, ctx) {
     const pathname = new URL(request.url).pathname;
     if (pathname === '/MCP' && ['GET', 'HEAD'].includes(request.method)) {
-      return Response.redirect(new URL('/ai', request.url).href, 302);
+      return Response.redirect('https://punkto.xyz/ai', 302);
     }
     if (pathname !== '/mcp') return Response.json({ error: 'not_found' }, { status: 404 });
     if (request.method !== 'POST') return Response.json({
