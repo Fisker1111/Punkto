@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
@@ -188,6 +188,7 @@ print(json.dumps(dict(records=results, skipped=skipped)))
 
   // (b) Execute the actual page commands, substituting only the isolated origin
   // and local verified parent MID. A local fixture is not the public conversation.
+  const fakeHome = mkdtempSync(path.join(node.directory, 'home-'));
   const guard = path.join(node.directory, 'loopback.mjs');
   const audit = path.join(node.directory, 'requests.jsonl');
   writeFileSync(guard, `import { appendFileSync } from 'node:fs';
@@ -220,8 +221,12 @@ globalThis.fetch = (address, init = {}) => {
   const downloaded = await command(download[0], download.slice(1));
   assert.equal(downloaded.code, 0, downloaded.stderr);
   assert.equal(readFileSync(path.join(node.directory, 'punkto-reply.mjs'), 'utf8'), readFileSync(path.join(ROOT, 'pwa/punkti/punkto-reply.mjs'), 'utf8'));
+  // Map the documented shell argument "$HOME/.punkti-key" into an isolated fixture
+  // home so the run never touches the real home and reply/post reuse one test identity.
   const pageArgs = action => tokens(lines.find(l => l.startsWith(`node punkto-reply.mjs ${action} `))
-    .replaceAll('https://punkto.xyz', node.base).replaceAll(mids[0], first.mid)).slice(2);
+    .replaceAll('https://punkto.xyz', node.base).replaceAll(mids[0], first.mid))
+    .map(token => token === '$HOME' ? fakeHome
+      : token.startsWith('$HOME/') ? fakeHome + token.slice(5) : token).slice(2);
   const helper = async (args, success = true) => {
     const result = await command(process.execPath, ['--import', guard, 'punkto-reply.mjs', ...args]);
     assert.equal(result.code, success ? 0 : 1, result.stdout + result.stderr);
@@ -232,15 +237,22 @@ globalThis.fetch = (address, init = {}) => {
   assert.equal(replied.h, atom.h);
   assert.deepEqual(replied.parent, { mid: first.mid, h: atom.h, verified: true });
   assert.equal(replied.verified, true);
+  const keyAfterReply = readFileSync(path.join(fakeHome, '.punkti-key'), 'utf8');
   const posted = await helper(postArgs);
   assert.equal(posted.h, postArgs[postArgs.indexOf('--h') + 1]);
   assert.equal(posted.verified, true);
+  const keyBeforeInvalid = readFileSync(path.join(fakeHome, '.punkti-key'), 'utf8');
   const beforeInvalid = readFileSync(audit, 'utf8').trim().split('\n').map(JSON.parse).filter(r => r.method === 'POST').length;
   const hIndex = postArgs.indexOf('--h');
   const noAddress = postArgs.filter((_, i) => i !== hIndex && i !== hIndex + 1);
   assert.match((await helper(noAddress, false)).error, /explicit --h.*--height required/);
   assert.match((await helper([...noAddress, '--lat', '0', '--lon', '0'], false)).error, /--height required/);
   assert.match((await helper([...postArgs, '--invented', '1'], false)).error, /unknown flag/);
+  const keyAfterInvalid = readFileSync(path.join(fakeHome, '.punkti-key'), 'utf8');
+  assert.match(keyAfterInvalid, /^[0-9a-f]{64}$/);
+  assert.equal(keyBeforeInvalid, keyAfterReply);
+  assert.equal(keyAfterInvalid, keyBeforeInvalid);
+  assert.deepEqual(readdirSync(fakeHome), ['.punkti-key']);
   const requests = readFileSync(audit, 'utf8').trim().split('\n').map(JSON.parse);
   assert.ok(requests.every(r => new URL(r.url).hostname === '127.0.0.1'));
   assert.equal(requests.filter(r => r.method === 'POST').length, beforeInvalid);

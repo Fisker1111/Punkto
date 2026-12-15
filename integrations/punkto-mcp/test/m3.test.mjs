@@ -151,7 +151,7 @@ test('M3 module handler retains POST-only exact route boundary', async () => {
   for (const method of ['GET', 'PUT', 'DELETE', 'OPTIONS', 'HEAD']) {
     const response = await worker.fetch(new Request('https://unit.workers.dev/mcp', { method }), {}, {});
     assert.equal(response.status, 405);
-    assert.deepEqual(await response.json(), { error: 'method_not_allowed' });
+    assert.deepEqual(await response.json(), { error: 'method_not_allowed', message: 'Punkto MCP speaks remote Streamable HTTP: send JSON-RPC 2.0 requests with POST.', allowed_method: 'POST', entrance: 'https://punkto.xyz/ai' });
   }
   for (const path of ['/', '/mcp/', '/other']) {
     for (const method of ['POST', 'GET']) {
