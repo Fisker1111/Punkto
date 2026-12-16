@@ -30,7 +30,12 @@ export function entrance(records, root) {
 }
 export async function generate(publication,out,{generatedAt,interruptAfter,reportInvalid=false}={}) {
   const start=performance.now();
-  const model=await walk(localRead(publication),{reportInvalid});
+  // Capture exactly the bytes validated by the pinned traversal, including root.json.
+  const pinned=new Map(),read=localRead(publication);
+  const model=await walk(async name=>{
+    if(!pinned.has(name))pinned.set(name,await read(name));
+    return pinned.get(name);
+  },{reportInvalid});
   const {root,manifest}=model;
   assert.ok(Number.isInteger(root.seq) && root.seq>=0 && Number.isInteger(manifest.seq) && manifest.seq>=0 && root.seq===manifest.seq, 'invalid publication provenance: root/manifest seq must be equal non-negative integers');
   const records=model.records.sort((a,b)=>a.atom.h<b.atom.h?-1:a.atom.h>b.atom.h?1:compare(a.sha256,b.sha256));
@@ -45,7 +50,7 @@ export async function generate(publication,out,{generatedAt,interruptAfter,repor
   for(const name of ['pages','html','full','publication']) {
     try { await cp(path.join(out,name),path.join(stage,name),{recursive:true}); } catch(error) {if(error.code!=='ENOENT')throw error;}
   }
-  await cp(publication,path.join(stage,'publication'),{recursive:true});
+  for(const [name,raw] of pinned)await save(path.join(stage,'publication',name),raw);
   let advanced=await readFile(path.join(repo,'pwa/ai-advanced.html'),'utf8');
   if(!records.some(r=>r.atom.h==='s00000000000_0'))advanced=advanced.replaceAll('href="read/s00000000000_0.json"',`href="${e(records.length?'read/'+records[0].atom.h+'.json':'discover.json')}"`);
   await put('ai-advanced.html',advanced);
@@ -113,8 +118,8 @@ export async function generate(publication,out,{generatedAt,interruptAfter,repor
   const catalog={v:VERSION,source:{head:root.head,seq:root.seq,publication_v:root.v,record_count:manifest.record_count},generator:{name:'ceo-155-static-views',version:'2.0.0'},counts:counts(records),count_scope:COUNT_SCOPE,complete:true,completeness:'All indexed records validated and included in this pinned snapshot; no global coverage or freshness claim.',invalid:[],links:{entrance:'ai.html',discover:'discover.json',immutable_discover:collection.href.slice(3)}};
   if(generatedAt){assert.ok(Number.isFinite(Date.parse(generatedAt)));catalog.generated_at=generatedAt;}
   let html=entrance(records,root);
-  // Empty/synthetic exports must not advertise nonexistent Null Island endpoints.
-  if(!byH.has('s00000000000_0'))html=html.replaceAll('read/s00000000000_0.json',records.length?e(`read/${records[0].atom.h}.json`):'discover.json').replaceAll('read/s00000000000_0.html',records.length?e(`read/${records[0].atom.h}.html`):'discover.html');
+  // Rewrite navigation attributes only; escaped signed payload excerpts remain untouched.
+  if(!byH.has('s00000000000_0'))html=html.replaceAll('href="read/s00000000000_0.json"',`href="${e(records.length?`read/${records[0].atom.h}.json`:'discover.json')}"`).replaceAll('href="read/s00000000000_0.html"',`href="${e(records.length?`read/${records[0].atom.h}.html`:'discover.html')}"`);
   await put('ai.html',html);await put('index.json',serialize(catalog));
   try {const stat=await lstat(out);assert.ok(stat.isSymbolicLink(),'output must be absent or a generator-managed symlink');}catch(error){if(error.code!=='ENOENT')throw error;}
   const pointer=stage+'.pointer';await symlink(path.basename(stage),pointer);await rename(pointer,out);
