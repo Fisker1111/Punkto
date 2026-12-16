@@ -17,19 +17,52 @@ Post-revert checks recorded 8/8 main copy tests OK and hostile harness E2 PASS.
 
 ## Reproduce offline
 
-From the repository root, Node 22+ and Python 3 (this run used Node 26.9.0):
+From the repository root, Node 22+ and Python 3 (the original run used Node
+26.9.0). The full offline safety and equivalence suite is self-contained on a
+clean checkout:
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
 E=experimental/ceo-155-minimal-static-ai
-node "$E/generate_views.mjs" --publication "$E/snapshot" --out "$E/export"
 node "$E/test_projection_safety.mjs"
+node "$E/extra_checks.mjs"
+```
+
+Without `snapshot/`, both suites generate a synthetic publication using fresh
+throwaway signing keys held only in memory and zeroed after use. Determinism,
+exact carrier fidelity, entrance, relocation, head-change, interruption, invalid
+record, empty and sparse checks still run. Real-snapshot-specific checks are
+reported as `skipped: real snapshot not mirrored (optional external input)` in
+the evidence, not passed. A present but invalid mirror fails validation.
+
+The optional real-snapshot mirror can be acquired with
+`python3 "$E/mirror_snapshot.py"` (GET-only, requires network); it is NOT required
+for the offline suite. With the preserved mirror present, the suites also check
+the pinned live head, seq 14 and 15 records. The following optional reproduction
+commands require that mirror and reproduce the real-export measurements:
+
+```sh
+node "$E/generate_views.mjs" --publication "$E/snapshot" --out "$E/export"
 node "$E/measure_views.mjs"
 node "$E/cache_demo.mjs" "$E/export"
 node "$E/offline_verify.mjs" "$E/export/publication"
 node "$E/verify_views.mjs" "$E/export"
 python3 "$E/verify_bundle.py" "$E/export"
 node "$E/build_bundle.mjs" --out "$E/test-only-copy-new"
+```
+
+Choose a new bundle destination each time. The safety suite creates fresh signed
+fixtures in gitignored `test-only-*`, including 2,048 sparse atoms and a 69-record
+mixed dense/precision/height fixture. It checks every-file SHA-256 determinism,
+retained continuations, failed-build atomicity, missing-file semantics, exact
+Unicode/hostile JSON round trips and HTML escaping. Fixture publications are
+never mixed with the real export. `measure_views` consumes the safety suite's
+fixture paths. New runs produce new measurements; REPORT.md retains the original
+historical measurements.
+
+Separate compatibility checks (not required by the offline suite):
+
+```sh
 python3 -m unittest discover -s scripts/qa/tests -p 'test_ai_entrance_copy.py' -v
 node pwa/test-ai-hostile.mjs
 node pwa/test-ai-coldstart.mjs
@@ -39,17 +72,8 @@ node pwa/test-punkto-m8-ux.mjs
 node pwa/test-punkto-m8b-map-first.mjs
 ```
 
-The copy-test and hostile-harness commands above now check the unchanged main
-entrance; they do not reproduce the historical 12-test candidate contract.
-
-Choose a new bundle destination each time. The safety suite creates fresh signed
-fixtures in gitignored `test-only-*`, proves every-file SHA-256 determinism,
-head-change reuse, retained continuations, failed-build atomicity, missing-file
-semantics, exact Unicode/hostile JSON round trips and HTML escaping. It mints
-2,048 sparse atoms and a 69-record mixed dense/precision/height fixture with fresh
-throwaway keys held only in memory and zeroed after use. This is measured work,
-not a claim about 10,000-atom performance. Fixture publications are never mixed
-with the real export. `measure_views` consumes the safety suite's fixture paths.
+The copy-test and hostile-harness commands check the unchanged main entrance;
+they do not reproduce the historical 12-test candidate contract.
 
 Compatibility tests are authorized to POST only to their isolated loopback
 fixtures; candidate mirror/generator/walker tooling stays GET-only. The sandbox

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { mkdtemp,readFile,cp,realpath,unlink } from 'node:fs/promises';
+import { mkdtemp,readFile,cp,realpath,unlink,stat } from 'node:fs/promises';
 import { here,save,serialize,assert,json,walk,localRead,sha,recordPath,carrier } from './common.mjs';
 import {generate,bounds,entrance} from './generate_views.mjs';
 import {mint,publication} from './fixtures.mjs';
@@ -16,11 +16,19 @@ let file='read/s00000000000_0.json',seen=[],batches=0,preview=0;
 while(file){const p=json(await readFile(path.join(dir,'dense-export',file)));batches++;for(const a of p.entries){seen.push(a.sha256);const full=json(await readFile(path.resolve(dir,'dense-export',path.dirname(file),a.full_content)));assert.deepEqual(full,carrier.decodeRecord(encoded.find(r=>r.sha256===a.sha256).record).atom);if(a.atom)assert.deepEqual(a.atom,full);if(a.preview){preview++;assert.equal(a.preview_bytes,Buffer.byteLength(a.text));}const html=await readFile(path.resolve(dir,'dense-export',path.dirname(file),p.html),'utf8');assert.ok(html.includes('&lt;script&gt;')||!p.entries.some(x=>x.text.includes('<script>')));}file=p.next?path.normalize(path.join(path.dirname(file),p.next)):null;}
 assert.equal(seen.length,65);assert.equal(new Set(seen).size,65);assert.ok(batches>=2);assert.equal(preview,1);evidence.dense.pagination={batches,records:seen.length,preview,unicode_hostile_full_atom_roundtrip:'PASS'};
 assert.deepEqual(bounds('s0'),{west:0,south:0,east:11.25,north:5.625});
+// Only an absent external mirror permits the signed synthetic fallback.
+let sourceDir=path.join(here,'snapshot'),hasSnapshot=true;
+try{await stat(sourceDir);}catch(error){if(error.code!=='ENOENT')throw error;hasSnapshot=false;}
+if(!hasSnapshot){sourceDir=path.join(dir,'synthetic');await publication(sourceDir,await mint(Array.from({length:15},(_,i)=>({h:i%2?'u3bu_23':'s00000000000_0',t:i,x:`synthetic record ${i}`}))));}
+evidence.source=hasSnapshot?'real snapshot':'generated synthetic publication';
+evidence.real_snapshot=hasSnapshot?{status:'executed'}:{status:'skipped',reason:'real snapshot not mirrored (optional external input)'};
+const determinismDir=hasSnapshot?here:dir;
 // Default-run determinism over every file, including exact copied publication bytes.
-for(const name of ['determinism-r2-a','determinism-r2-b'])await generate(path.join(here,'snapshot'),path.join(here,name));
-const a=await inventory(path.join(here,'determinism-r2-a')),b=await inventory(path.join(here,'determinism-r2-b'));assert.deepEqual(a,b);evidence.determinism={files:Object.keys(a).length,sha256_cmp:'all equal'};
-const real=await walk(localRead(path.join(here,'snapshot')));assert.equal(await readFile(path.join(here,'determinism-r2-a/ai.html'),'utf8'),entrance(real.records,real.root));evidence.entrance_consistency='byte-identical real record model, links, exact h/t and featured invariants';
-await cp(path.join(here,'determinism-r2-a'),path.join(dir,'relocated'),{recursive:true,dereference:true});evidence.relocation=await verify(path.join(dir,'relocated'));
+for(const name of ['determinism-r2-a','determinism-r2-b'])await generate(sourceDir,path.join(determinismDir,name));
+const a=await inventory(path.join(determinismDir,'determinism-r2-a')),b=await inventory(path.join(determinismDir,'determinism-r2-b'));assert.deepEqual(a,b);evidence.determinism={files:Object.keys(a).length,sha256_cmp:'all equal'};
+const real=await walk(localRead(sourceDir));assert.equal(await readFile(path.join(determinismDir,'determinism-r2-a/ai.html'),'utf8'),entrance(real.records,real.root));evidence.entrance_consistency=hasSnapshot?'byte-identical real record model, links, exact h/t and featured invariants':'byte-identical synthetic record model, links, exact h/t and featured invariants';
+if(hasSnapshot){assert.equal(real.root.head,'c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5');assert.equal(real.root.seq,14);assert.equal(real.records.length,15);Object.assign(evidence.real_snapshot,{head:real.root.head,seq:real.root.seq,records:real.records.length});}
+await cp(path.join(determinismDir,'determinism-r2-a'),path.join(dir,'relocated'),{recursive:true,dereference:true});evidence.relocation=await verify(path.join(dir,'relocated'));
 // One additional record changes one address. Old resolved view and its continuations survive.
 const old=await realpath(path.join(dir,'dense-export')),oldFiles=await inventory(old);
 const more=await mint([{h:'u3bu_23',t:999,x:'one added record'}]);await publication(path.join(dir,'head2'),[...encoded,...more],2);
