@@ -1,0 +1,3 @@
+PASS: manual source review of all listed hostile pins; command order, exact commands, flags, key path, nodes pointer and walkthrough also covered by updated copy contract.
+PASS: automated size, exactly two record hrefs, exactly two MIDs, forbidden-pattern assertions.
+ai.html bytes: 5872

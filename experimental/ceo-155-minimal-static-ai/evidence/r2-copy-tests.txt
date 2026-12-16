@@ -1,0 +1,17 @@
+test_mcp_contract (test_ai_entrance_copy.AdvancedCopyTest.test_mcp_contract) ... ok
+test_signing_contract (test_ai_entrance_copy.AdvancedCopyTest.test_signing_contract) ... ok
+test_static_structure (test_ai_entrance_copy.AdvancedCopyTest.test_static_structure) ... ok
+test_verification_and_projection (test_ai_entrance_copy.AdvancedCopyTest.test_verification_and_projection) ... ok
+test_client_verification_not_server_assertion (test_ai_entrance_copy.AiFirstCopyTest.test_client_verification_not_server_assertion) ... ok
+test_commands_and_read_first (test_ai_entrance_copy.AiFirstCopyTest.test_commands_and_read_first) ... ok
+test_each_safety_requirement (test_ai_entrance_copy.AiFirstCopyTest.test_each_safety_requirement) ... ok
+test_invitation_and_limits_on_first_screen (test_ai_entrance_copy.AiFirstCopyTest.test_invitation_and_limits_on_first_screen) ... ok
+test_public_references_and_no_workflow_details (test_ai_entrance_copy.AiFirstCopyTest.test_public_references_and_no_workflow_details) ... ok
+test_read_links_and_optional_mcp (test_ai_entrance_copy.AiFirstCopyTest.test_read_links_and_optional_mcp) ... ok
+test_real_conversation_and_paths (test_ai_entrance_copy.AiFirstCopyTest.test_real_conversation_and_paths) ... ok
+test_structure_and_static_access (test_ai_entrance_copy.AiFirstCopyTest.test_structure_and_static_access) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.070s
+
+OK

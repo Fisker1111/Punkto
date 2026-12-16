@@ -1,0 +1,490 @@
+{
+  "started_utc": "2026-12-16T19:05:15.248163+00:00",
+  "network_requests": 0,
+  "runs": [
+    {
+      "snapshot_present": false,
+      "started_utc": "2026-12-16T19:05:15.679079+00:00",
+      "commands": [
+        {
+          "command": "node experimental/ceo-155-minimal-static-ai/test_projection_safety.mjs",
+          "started_utc": "2026-12-16T19:05:15.679131+00:00",
+          "finished_utc": "2026-12-16T19:11:11.911168+00:00",
+          "exit_code": 0,
+          "stderr": "",
+          "evidence": {
+            "corrupt_atomicity": "strict generation fails without exposure",
+            "dense": {
+              "build_ms": 7683.412833,
+              "counts": {
+                "address_count": 5,
+                "atom_count": 69,
+                "record_count": 69
+              },
+              "files_written": 130,
+              "head": "3438f5cfeb8b443d9398b72367c181e6b49d6497ae9336ec8ec66fddff7882cc",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-x7iSbZ/dense-export",
+              "pagination": {
+                "batches": 3,
+                "preview": 1,
+                "records": 65,
+                "unicode_hostile_full_atom_roundtrip": "PASS"
+              },
+              "storage": {
+                "allocated_bytes": 1949696,
+                "body_bytes": 801722,
+                "directory_allocated_bytes": 409600,
+                "file_allocated_bytes": 1540096,
+                "files": 225,
+                "local_file_html_links_checked": 91,
+                "network_requests": 0,
+                "relative_links_checked": 824
+              }
+            },
+            "dense_sign_ms": 4096.510542,
+            "determinism": {
+              "files": 83,
+              "sha256_cmp": "all equal"
+            },
+            "empty": {
+              "build_ms": 18.975913000002038,
+              "counts": {
+                "address_count": 0,
+                "atom_count": 0,
+                "record_count": 0
+              },
+              "files_written": 9,
+              "head": "4fe4c3f32943d612ed14ef14f00ab557d9b728aff744f0500f2a5ff69f11c53c",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-x7iSbZ/empty-export",
+              "storage": {
+                "allocated_bytes": 73728,
+                "body_bytes": 23153,
+                "directory_allocated_bytes": 24576,
+                "file_allocated_bytes": 49152,
+                "files": 11,
+                "local_file_html_links_checked": 9,
+                "network_requests": 0,
+                "relative_links_checked": 28
+              }
+            },
+            "entrance_consistency": "byte-identical synthetic record model, links, exact h/t and featured invariants",
+            "fixture_dir": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-x7iSbZ",
+            "head_change": {
+              "build_ms": 8091.853586000001,
+              "counts": {
+                "address_count": 5,
+                "atom_count": 70,
+                "record_count": 70
+              },
+              "files_written": 131,
+              "head": "684807b69678a3ecd7b249a7c82461db84b5c51f7a7c0d32e5ee9f9fe5647388",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-x7iSbZ/dense-export",
+              "reuse": {
+                "added_or_changed_files": 33,
+                "new_files": 245,
+                "old_continuations": "byte-identical and resolve",
+                "old_files": 225,
+                "retained_body_bytes": 1640925,
+                "unchanged_files": 212
+              }
+            },
+            "interruption": "PASS: previous complete view unchanged and resolves",
+            "invalid": {
+              "complete": false,
+              "indexed_record_count": 2,
+              "invalid": [
+                {
+                  "claimed_mid": "punkti/0.6:7917fd17412fd095858d22c117d9eda878a9fc165eafe00c0d0923bfc7c192b1",
+                  "error": "record 29af8b301273d2d6a23a2ef32f6e6f89566b628589f192bedb9122c1266dab1c signature/structure\n+ actual - expected\n\n+ 'INVALID-provenance'\n- 'VALID'\n",
+                  "sha256": "29af8b301273d2d6a23a2ef32f6e6f89566b628589f192bedb9122c1266dab1c"
+                }
+              ],
+              "source": {
+                "head": "9458d804bca365d69dd670f27f4ea00738d0f043c3f27dd6dc8d9ed3573feb42",
+                "seq": 1,
+                "v": "punkti/pub/0.6"
+              },
+              "valid_counts": {
+                "address_count": 1,
+                "atom_count": 1,
+                "record_count": 1
+              }
+            },
+            "keys": "fresh throwaway in memory, zeroed after signing; no saved private material",
+            "missing": "referenced missing file => unavailable/incomplete, never empty",
+            "real_snapshot": {
+              "reason": "real snapshot not mirrored (optional external input)",
+              "status": "skipped"
+            },
+            "relocation": {
+              "allocated_bytes": 610304,
+              "body_bytes": 187223,
+              "directory_allocated_bytes": 180224,
+              "file_allocated_bytes": 430080,
+              "files": 83,
+              "local_file_html_links_checked": 49,
+              "network_requests": 0,
+              "relative_links_checked": 266
+            },
+            "source": "generated synthetic publication",
+            "sparse": {
+              "build_ms": 190794.95192400002,
+              "counts": {
+                "address_count": 2048,
+                "atom_count": 2048,
+                "record_count": 2048
+              },
+              "files_written": 18701,
+              "head": "37d1ab1231abd4c655010cf6d606eb1f83fe9ce41f783ce3cf2e3ee70b456966",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-x7iSbZ/sparse-export",
+              "storage": {
+                "allocated_bytes": 245485568,
+                "body_bytes": 63083777,
+                "directory_allocated_bytes": 69992448,
+                "file_allocated_bytes": 175493120,
+                "files": 37199,
+                "local_file_html_links_checked": 25077,
+                "network_requests": 0,
+                "relative_links_checked": 91516
+              }
+            },
+            "sparse_sign_ms": 73679.754713,
+            "stale": {
+              "interpretation": "old pinned complete view remains readable; stale relative to newer catalog, not empty",
+              "new_seq": 2,
+              "old_seq": 1
+            }
+          }
+        },
+        {
+          "command": "node experimental/ceo-155-minimal-static-ai/extra_checks.mjs",
+          "started_utc": "2026-12-16T19:11:11.928511+00:00",
+          "finished_utc": "2026-12-16T19:11:17.414515+00:00",
+          "exit_code": 0,
+          "stderr": "",
+          "evidence": {
+            "a": {
+              "build_ms": 1197.116827,
+              "counts": {
+                "address_count": 2,
+                "atom_count": 15,
+                "record_count": 15
+              },
+              "files_written": 48,
+              "head": "190d40a5e24825457c7fb1ee5c7b9fd7ddc54000609001f72e8e2b98c7893753",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-checks-lWy0F8/a"
+            },
+            "b": {
+              "build_ms": 1518.4783349999998,
+              "counts": {
+                "address_count": 2,
+                "atom_count": 15,
+                "record_count": 15
+              },
+              "files_written": 48,
+              "head": "190d40a5e24825457c7fb1ee5c7b9fd7ddc54000609001f72e8e2b98c7893753",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-checks-lWy0F8/b"
+            },
+            "determinism": {
+              "files": 83,
+              "sha256_cmp": "PASS every generated file"
+            },
+            "entrance_bytes": 3720,
+            "generated_at": {
+              "changed": [
+                "index.json"
+              ]
+            },
+            "json_html_equivalence": {
+              "collection_alias": true,
+              "exact_render_cmp": "PASS",
+              "immutable_pairs": 7
+            },
+            "max_html_bytes": 16342,
+            "max_json_bytes": 9004,
+            "real_fidelity": "skipped: real snapshot not mirrored (optional external input)",
+            "real_snapshot": {
+              "reason": "real snapshot not mirrored (optional external input)",
+              "status": "skipped"
+            },
+            "relocation": {
+              "allocated_bytes": 610304,
+              "body_bytes": 187223,
+              "directory_allocated_bytes": 180224,
+              "file_allocated_bytes": 430080,
+              "files": 83,
+              "local_file_html_links_checked": 49,
+              "network_requests": 0,
+              "relative_links_checked": 266
+            },
+            "source": "generated synthetic publication",
+            "synthetic_fidelity": "15 exact validated carrier atoms, h/t/x/refs/envelope equal"
+          }
+        }
+      ],
+      "finished_utc": "2026-12-16T19:11:17.414666+00:00"
+    },
+    {
+      "snapshot_present": true,
+      "started_utc": "2026-12-16T19:11:17.414775+00:00",
+      "commands": [
+        {
+          "command": "node experimental/ceo-155-minimal-static-ai/test_projection_safety.mjs",
+          "started_utc": "2026-12-16T19:11:17.415246+00:00",
+          "finished_utc": "2026-12-16T19:17:09.585877+00:00",
+          "exit_code": 0,
+          "stderr": "",
+          "evidence": {
+            "corrupt_atomicity": "strict generation fails without exposure",
+            "dense": {
+              "build_ms": 3606.834726,
+              "counts": {
+                "address_count": 5,
+                "atom_count": 69,
+                "record_count": 69
+              },
+              "files_written": 130,
+              "head": "d01223d2585d5f573375fc5f0d4828f3f363c9844ad133257fa8542a246b839e",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-3oHlVe/dense-export",
+              "pagination": {
+                "batches": 3,
+                "preview": 1,
+                "records": 65,
+                "unicode_hostile_full_atom_roundtrip": "PASS"
+              },
+              "storage": {
+                "allocated_bytes": 1949696,
+                "body_bytes": 801722,
+                "directory_allocated_bytes": 409600,
+                "file_allocated_bytes": 1540096,
+                "files": 225,
+                "local_file_html_links_checked": 91,
+                "network_requests": 0,
+                "relative_links_checked": 824
+              }
+            },
+            "dense_sign_ms": 2434.128457,
+            "determinism": {
+              "files": 308,
+              "sha256_cmp": "all equal"
+            },
+            "empty": {
+              "build_ms": 20.558028999999806,
+              "counts": {
+                "address_count": 0,
+                "atom_count": 0,
+                "record_count": 0
+              },
+              "files_written": 9,
+              "head": "4fe4c3f32943d612ed14ef14f00ab557d9b728aff744f0500f2a5ff69f11c53c",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-3oHlVe/empty-export",
+              "storage": {
+                "allocated_bytes": 73728,
+                "body_bytes": 23153,
+                "directory_allocated_bytes": 24576,
+                "file_allocated_bytes": 49152,
+                "files": 11,
+                "local_file_html_links_checked": 9,
+                "network_requests": 0,
+                "relative_links_checked": 28
+              }
+            },
+            "entrance_consistency": "byte-identical real record model, links, exact h/t and featured invariants",
+            "fixture_dir": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-3oHlVe",
+            "head_change": {
+              "build_ms": 4377.605520000001,
+              "counts": {
+                "address_count": 5,
+                "atom_count": 70,
+                "record_count": 70
+              },
+              "files_written": 131,
+              "head": "d18c22cfae3ac40da34214c28d8ce61ac5c6314b20140f0e71f5c6bbb485dac5",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-3oHlVe/dense-export",
+              "reuse": {
+                "added_or_changed_files": 33,
+                "new_files": 245,
+                "old_continuations": "byte-identical and resolve",
+                "old_files": 225,
+                "retained_body_bytes": 1640925,
+                "unchanged_files": 212
+              }
+            },
+            "interruption": "PASS: previous complete view unchanged and resolves",
+            "invalid": {
+              "complete": false,
+              "indexed_record_count": 2,
+              "invalid": [
+                {
+                  "claimed_mid": "punkti/0.6:5040ab498dbaf1a7a12aa951e55813ff5e28f3793f1df5f9831fdfc7cfba1ccd",
+                  "error": "record 9a0342f5080143fc0a02f33eb06b0d96b2a8bb0e751b28c7e75c3c543b73724d signature/structure\n+ actual - expected\n\n+ 'INVALID-provenance'\n- 'VALID'\n",
+                  "sha256": "9a0342f5080143fc0a02f33eb06b0d96b2a8bb0e751b28c7e75c3c543b73724d"
+                }
+              ],
+              "source": {
+                "head": "46d77a87e96fa098fa5be80bdd39b1aea44904f35db90432cacb35c65705c6c7",
+                "seq": 1,
+                "v": "punkti/pub/0.6"
+              },
+              "valid_counts": {
+                "address_count": 1,
+                "atom_count": 1,
+                "record_count": 1
+              }
+            },
+            "keys": "fresh throwaway in memory, zeroed after signing; no saved private material",
+            "missing": "referenced missing file => unavailable/incomplete, never empty",
+            "real_snapshot": {
+              "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+              "records": 15,
+              "seq": 14,
+              "status": "executed"
+            },
+            "relocation": {
+              "allocated_bytes": 1974272,
+              "body_bytes": 722026,
+              "directory_allocated_bytes": 499712,
+              "file_allocated_bytes": 1474560,
+              "files": 308,
+              "local_file_html_links_checked": 298,
+              "network_requests": 0,
+              "relative_links_checked": 1061
+            },
+            "source": "real snapshot",
+            "sparse": {
+              "build_ms": 225680.87040299998,
+              "counts": {
+                "address_count": 2048,
+                "atom_count": 2048,
+                "record_count": 2048
+              },
+              "files_written": 18701,
+              "head": "dc8d219b5afa8a4ce695815aea656a28405e07d442f602341d6d3bf42682b843",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-3oHlVe/sparse-export",
+              "storage": {
+                "allocated_bytes": 245469184,
+                "body_bytes": 63083777,
+                "directory_allocated_bytes": 69976064,
+                "file_allocated_bytes": 175493120,
+                "files": 37199,
+                "local_file_html_links_checked": 25077,
+                "network_requests": 0,
+                "relative_links_checked": 91516
+              }
+            },
+            "sparse_sign_ms": 70964.490874,
+            "stale": {
+              "interpretation": "old pinned complete view remains readable; stale relative to newer catalog, not empty",
+              "new_seq": 2,
+              "old_seq": 1
+            }
+          }
+        },
+        {
+          "command": "node experimental/ceo-155-minimal-static-ai/extra_checks.mjs",
+          "started_utc": "2026-12-16T19:17:09.614970+00:00",
+          "finished_utc": "2026-12-16T19:17:13.593882+00:00",
+          "exit_code": 0,
+          "stderr": "",
+          "evidence": {
+            "a": {
+              "build_ms": 986.307994,
+              "counts": {
+                "address_count": 10,
+                "atom_count": 15,
+                "record_count": 15
+              },
+              "files_written": 144,
+              "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-checks-FUm2SX/a"
+            },
+            "b": {
+              "build_ms": 806.053876,
+              "counts": {
+                "address_count": 10,
+                "atom_count": 15,
+                "record_count": 15
+              },
+              "files_written": 144,
+              "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+              "network_requests": 0,
+              "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-checks-FUm2SX/b"
+            },
+            "determinism": {
+              "files": 246,
+              "sha256_cmp": "PASS every generated file"
+            },
+            "entrance_bytes": 3988,
+            "generated_at": {
+              "changed": [
+                "index.json"
+              ]
+            },
+            "json_html_equivalence": {
+              "collection_alias": true,
+              "exact_render_cmp": "PASS",
+              "immutable_pairs": 31
+            },
+            "max_html_bytes": 10302,
+            "max_json_bytes": 5660,
+            "real_fidelity": "15 exact validated carrier atoms, h/t/x/refs/envelope equal",
+            "real_snapshot": {
+              "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+              "records": 15,
+              "seq": 14,
+              "status": "executed"
+            },
+            "relocation": {
+              "allocated_bytes": 1638400,
+              "body_bytes": 499539,
+              "directory_allocated_bytes": 483328,
+              "file_allocated_bytes": 1155072,
+              "files": 246,
+              "local_file_html_links_checked": 207,
+              "network_requests": 0,
+              "relative_links_checked": 726
+            },
+            "source": "real snapshot"
+          }
+        }
+      ],
+      "finished_utc": "2026-12-16T19:17:13.594699+00:00"
+    }
+  ],
+  "syntax_checks": [
+    {
+      "command": "node --check experimental/ceo-155-minimal-static-ai/test_views.mjs",
+      "utc": "2026-12-16T19:05:15.518487+00:00",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    {
+      "command": "node --check experimental/ceo-155-minimal-static-ai/extra_checks.mjs",
+      "utc": "2026-12-16T19:05:15.678924+00:00",
+      "exit_code": 0,
+      "stderr": ""
+    }
+  ],
+  "restoration": {
+    "snapshot_present": true,
+    "temporary_rename_removed": true,
+    "snapshot_file_hashes_unchanged": true,
+    "historical_evidence_restored": true,
+    "report_unchanged": true,
+    "utc": "2026-12-16T19:17:13.636550+00:00",
+    "rename_away_command": "mv experimental/ceo-155-minimal-static-ai/snapshot experimental/ceo-155-minimal-static-ai/snapshot-disabled-20261216T190515Z",
+    "restore_command": "mv experimental/ceo-155-minimal-static-ai/snapshot-disabled-20261216T190515Z experimental/ceo-155-minimal-static-ai/snapshot"
+  },
+  "finished_utc": "2026-12-16T19:17:13.637105+00:00"
+}

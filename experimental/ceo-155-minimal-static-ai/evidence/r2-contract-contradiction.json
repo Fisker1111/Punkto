@@ -1,0 +1,32 @@
+{
+  "status": "STOPPED_CONTRACT_CONTRADICTION",
+  "brief": "D1/D6/W8",
+  "plan": "ai-discover-read-plan.md section 2",
+  "explanation": "D6 fixes relative paths at /ai, which resolve outside /ai/, whereas the plan requires /ai/discover.json and /ai/read/<h>.json. D1 requires ordinary URL resolution without a hidden base. A redirect to /ai/ or revised link contract would fix this, but was not assumed.",
+  "reproduction": "node --input-type=module -e \"console.log(new URL('discover.json', 'https://punkto.xyz/ai').href)\"",
+  "cases": [
+    {
+      "link": "discover.json",
+      "base": "https://punkto.xyz/ai",
+      "actual": "https://punkto.xyz/discover.json",
+      "required": "https://punkto.xyz/ai/discover.json"
+    },
+    {
+      "link": "read/s00000000000_0.json",
+      "base": "https://punkto.xyz/ai",
+      "actual": "https://punkto.xyz/read/s00000000000_0.json",
+      "required": "https://punkto.xyz/ai/read/s00000000000_0.json"
+    },
+    {
+      "link": "read/s00000000000_0.html",
+      "base": "https://punkto.xyz/ai",
+      "actual": "https://punkto.xyz/read/s00000000000_0.html",
+      "required": "https://punkto.xyz/ai/read/s00000000000_0.html"
+    }
+  ],
+  "counterexampleConfirmed": true,
+  "implementation": "Not started; existing changes preserved.",
+  "verification": "Candidate self-verifications not run: mandatory contradiction stop.",
+  "measurements": "No new real/dense/sparse measurements.",
+  "evidenceWriteRetry": "Initial evidence collection failed with spawnSync git EPERM in Node child_process; retried without subprocesses. Git state captured separately by shell."
+}

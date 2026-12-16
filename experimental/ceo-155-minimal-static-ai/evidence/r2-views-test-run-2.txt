@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: ai-advanced.html: unavailable/incomplete read/s00000000000_0.json
+    at check (file:///home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/verify_views.mjs:10:330)
+    at verify (file:///home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/verify_views.mjs:14:205)
+    at async file:///home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test_views.mjs:38:153 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.9.0

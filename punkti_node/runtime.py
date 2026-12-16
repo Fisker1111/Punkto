@@ -21,7 +21,8 @@ def run(config):
         mounts[publication['serve_prefix']] = publication['path']
     if config['web']['enabled'] or mounts:
         node.web = StaticWeb(config['web']['root'] if config['web']['enabled'] else None,
-                             config['web']['spa_fallback'], mounts, config['web']['pages'])
+                             config['web']['spa_fallback'], mounts, config['web']['pages'],
+                             ai_root=config['web']['ai_root'] if config['web']['enabled'] else None)
     net = config['network']
 
     def stop_requested(signum, frame):

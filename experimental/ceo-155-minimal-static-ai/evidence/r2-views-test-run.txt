@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(!/<script\b|<img\b|<iframe\b|\son\w+=/i.test(raw))
+
+    at verify (file:///home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/verify_views.mjs:14:92)
+    at async file:///home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test_views.mjs:14:24 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.9.0

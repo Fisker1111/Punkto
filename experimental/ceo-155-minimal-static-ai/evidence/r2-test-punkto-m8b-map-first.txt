@@ -1,0 +1,12 @@
+PASS ordinary and deep-link visitors start on Map
+PASS real publication offers only the genuine exact-address place deterministically
+PASS offered board and both real replies resolve through the existing exact-address threads
+PASS rendered places contain only source titles, exact addresses and accessible buttons
+PASS known places survive background resyncs while empty states stay honest
+PASS QA-only fallback stays labelled and sorted, and respects limits
+PASS reply-only and invalid-position inputs never invent a place; mixed groups preserve first root
+PASS viewport padding defers only while the camera reports motion, with safe fallbacks
+PASS mobile board sheet clears the nav footprint while the desktop offset stays unchanged
+PASS all camera paths honour reduced motion and preserve normal durations
+PASS motion preference is read at call time, including deferred board padding
+11/11 M8B map-first checks passed (initial Map, real explore place, exact-address board).

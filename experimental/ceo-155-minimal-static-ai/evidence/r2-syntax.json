@@ -1,0 +1,77 @@
+[
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/build_bundle.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/cache_demo.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/coldstart_walk.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/common.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/extra_checks.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/fixtures.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/generate_projection.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/generate_views.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/measure_views.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/offline_verify.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/test_projection_safety.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/test_views.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check experimental/ceo-155-minimal-static-ai/verify_views.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "node --check pwa/test-ai-hostile.mjs",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": "git diff --check",
+    "exit": 0,
+    "output": ""
+  }
+]

@@ -1,0 +1,7 @@
+{"head":"c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5","seq":14,"records":15,"leaf_count":10,"json_bytes":10303,"html_bytes":10993}
+{"head":"c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5","seq":14,"records":15,"leaf_count":10,"json_bytes":10303,"html_bytes":10993}
+fbee950a2e87c86c54e0f5af3ff5e5ff5d7544def8278d3dd8226618f0f2fe9a  experimental/ceo-155-minimal-static-ai/determinism-a/index.json
+c10ab4ca7d0878fcf377fca7ac422886ad8aefc2f06922e07730b05b40f65743  experimental/ceo-155-minimal-static-ai/determinism-a/index.html
+fbee950a2e87c86c54e0f5af3ff5e5ff5d7544def8278d3dd8226618f0f2fe9a  experimental/ceo-155-minimal-static-ai/determinism-b/index.json
+c10ab4ca7d0878fcf377fca7ac422886ad8aefc2f06922e07730b05b40f65743  experimental/ceo-155-minimal-static-ai/determinism-b/index.html
+PASS: both consecutive runs and original projection are byte-identical.

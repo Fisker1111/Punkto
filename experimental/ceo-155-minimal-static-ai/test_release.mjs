@@ -1,0 +1,113 @@
+import { spawn, execFile } from 'node:child_process';
+import { mkdtemp, mkdir, readFile, realpath } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { assert, here, json, recordPath, repo, sha, walk, localRead } from './common.mjs';
+import { generate } from './generate_views.mjs';
+import { mint, publication } from './fixtures.mjs';
+
+const exec = promisify(execFile);
+const root = process.argv[2] ? path.resolve(process.argv[2]) : await mkdtemp(path.join(tmpdir(), 'punkto-static-'));
+await mkdir(root, { recursive: true });
+const out = path.join(root, 'ai');
+const source = path.join(repo, 'integrations/punkto-mcp/test/fixtures-m6/publication');
+const pinned = json(await readFile(path.join(source, 'root.json')));
+const publish = (input, head, output = out) => exec(process.execPath, [
+  path.join(here, 'publish.mjs'), '--publication', input, '--out', output, '--expect-head', head,
+], { timeout: 120000 });
+const { stdout } = await publish(source, pinned.head);
+const result = json(stdout);
+assert.equal(result.head, pinned.head);
+assert.ok(result.verified.relative_links_checked > 500);
+const first = await realpath(out);
+await assert.rejects(publish(source, 'f'.repeat(64)), /source head differs/);
+assert.equal(await realpath(out), first);
+
+const python = spawn('python3', ['-u', '-c', `
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import sys
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=sys.argv[1]))
+print(server.server_address[1], flush=True)
+server.serve_forever()
+`, root], { stdio: ['ignore', 'pipe', 'ignore'] });
+const stopped = new Promise(resolve => python.once('close', resolve));
+try {
+  const port = await new Promise((resolve, reject) => {
+    python.stdout.once('data', data => resolve(Number(data.toString().trim())));
+    python.once('error', reject);
+    python.once('close', () => reject(new Error('static server stopped')));
+  });
+  const origin = 'http://127.0.0.1:' + port;
+  const get = async (target, acceptType) => {
+    const response = await fetch(target, { signal: AbortSignal.timeout(3000) });
+    assert.equal(response.status, 200, target);
+    if (acceptType) assert.ok(response.headers.get('content-type').includes(acceptType));
+    return response;
+  };
+  const landing = await get(origin + '/ai', 'text/html');
+  assert.equal(landing.url, origin + '/ai/');
+  const html = await landing.text();
+  assert.equal(html, await (await get(origin + '/ai/ai.html')).text());
+  assert.match(html, /Read first\./);
+  assert.match(html, /This pinned snapshot may lag live publication/);
+  const links = [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+  const discoverURL = new URL(links.find(link => link === 'discover.json'), landing.url);
+  const discoverHTML = await (await get(new URL('discover.html', landing.url), 'text/html')).text();
+  assert.match(discoverHTML, /Explore cell u3 \(HTML\)/);
+  const discover = await (await get(discoverURL, 'application/json')).json();
+  const region = discover.entries.find(row => row.prefix === 'u3');
+  assert.ok(region);
+  let link = new URL(region.href, discoverURL);
+  let page = await (await get(link)).json();
+  while (page.kind !== 'Read') {
+    link = new URL(page.entries[0].href, link);
+    page = await (await get(link)).json();
+  }
+  assert.ok(page.h.startsWith('u3'), 'branch read must stay outside the featured location');
+  const entry = page.entries[0];
+  const full = await (await get(new URL(entry.full_content, link))).json();
+  assert.equal(full.h, entry.h);
+  assert.equal(full.t, entry.t);
+  assert.equal(await sha(new Uint8Array(await (await get(new URL(entry.original_R, link))).arrayBuffer())), entry.sha256);
+  const direct = await (await get(origin + '/ai/read/' + entry.h + '.json')).json();
+  assert.deepEqual(direct, page);
+  await exec('python3', ['-c', `
+import sys
+sys.path.insert(0, 'scripts/qa')
+from ai_preflight import get_http, validate_static_view
+url = sys.argv[1]
+assert validate_static_view(get_http, url, get_http(url).decode())['record_count'] == 15
+`, origin + '/ai'], { cwd: repo, timeout: 20000 });
+
+  const synthetic = path.join(root, 'synthetic');
+  const records = await mint(Array.from({ length: 60 }, (_, i) => ({
+    h: 's00000000000_0', t: i, x: 'isolated continuation fixture ' + i,
+  })));
+  await publication(synthetic, records, 1);
+  const syntheticRoot = json(await readFile(path.join(synthetic, 'root.json')));
+  const other = path.join(root, 'moved', 'export');
+  await mkdir(path.dirname(other), { recursive: true });
+  const continuityView = path.join(root, 'continuity');
+  await publish(synthetic, syntheticRoot.head, continuityView);
+  const syntheticRead = origin + '/continuity/read/s00000000000_0.json';
+  const pageOne = await (await get(syntheticRead)).json();
+  assert.ok(pageOne.next);
+  const nextURL = new URL(pageOne.next, syntheticRead);
+  const nextBytes = await (await get(nextURL)).text();
+  await generate(source, other, { expectedHead: pinned.head });
+  const moved = await get(origin + '/moved/export/');
+  const movedDiscovery = await (await get(new URL('discover.json', moved.url))).json();
+  assert.deepEqual(movedDiscovery, discover);
+  await publish(source, pinned.head, continuityView);
+  assert.equal(await (await get(nextURL)).text(), nextBytes, 'rollback must preserve already-issued continuations');
+  const real = await walk(localRead(path.join(out, 'publication')));
+  assert.equal(real.records.length, 15);
+  assert.ok(real.files.includes(recordPath(entry.sha256)));
+  console.log(JSON.stringify({ records: real.records.length, fixture: out, direct_h: page.h,
+    direct_t: entry.t, head: pinned.head, verification: result.verified, rollback_continuation: 'PASS' }));
+} finally {
+  python.kill();
+  await stopped;
+}

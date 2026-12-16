@@ -1,0 +1,13 @@
+{
+  "build_ms": 1801.4603089999998,
+  "counts": {
+    "address_count": 10,
+    "atom_count": 15,
+    "record_count": 15
+  },
+  "files_written": 143,
+  "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+  "network_requests": 0,
+  "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/export"
+}
+

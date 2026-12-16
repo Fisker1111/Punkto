@@ -1,0 +1,746 @@
+{
+  "experimental/punktto-discovery-index/src/discovery/index.py": [
+    {
+      "line": 7,
+      "text": "VERSION = 'punkti/discovery/0.2'"
+    },
+    {
+      "line": 12,
+      "text": "def leaf_prefix(h):"
+    },
+    {
+      "line": 26,
+      "text": "def prefix(value):"
+    },
+    {
+      "line": 28,
+      "text": "        raise ValueError('prefix')"
+    },
+    {
+      "line": 55,
+      "text": "def validate(raw, source=None, expected_prefix=None):"
+    },
+    {
+      "line": 57,
+      "text": "    common = {'v', 'source', 'prefix', 'atoms', 'addresses'}"
+    },
+    {
+      "line": 65,
+      "text": "    if not isinstance(binding, dict) or set(binding) != {'head', 'seq'}:"
+    },
+    {
+      "line": 67,
+      "text": "    sha(binding['head'])"
+    },
+    {
+      "line": 71,
+      "text": "    p = obj['prefix']"
+    },
+    {
+      "line": 73,
+      "text": "        prefix(p)"
+    },
+    {
+      "line": 74,
+      "text": "    if expected_prefix is not None and p != expected_prefix:"
+    },
+    {
+      "line": 75,
+      "text": "        raise ValueError('prefix chain')"
+    },
+    {
+      "line": 86,
+      "text": "            if leaf_prefix(h) != p:"
+    },
+    {
+      "line": 93,
+      "text": "                if not isinstance(atom, dict) or set(atom) != {'mid', 'sha256', 'href'}:"
+    },
+    {
+      "line": 95,
+      "text": "                if not isinstance(atom['mid'], str) or not atom['mid'].startswith(pub.MID_PREFIX):"
+    },
+    {
+      "line": 96,
+      "text": "                    raise ValueError('mid')"
+    },
+    {
+      "line": 97,
+      "text": "                sha(atom['mid'][len(pub.MID_PREFIX):])"
+    },
+    {
+      "line": 100,
+      "text": "                ordering.append((atom['mid'], atom['sha256']))"
+    },
+    {
+      "line": 112,
+      "text": "            prefix(child)"
+    },
+    {
+      "line": 114,
+      "text": "                raise ValueError('child prefix')"
+    }
+  ],
+  "experimental/punktto-discovery-index/src/discovery/generator.py": [
+    {
+      "line": 10,
+      "text": "    output = (Path(output) if output else publication / 'discovery').resolve()"
+    },
+    {
+      "line": 13,
+      "text": "        raise ValueError('output must be a discovery directory directly inside publication')"
+    },
+    {
+      "line": 15,
+      "text": "    source = {k: before[k] for k in ('head', 'seq')}"
+    },
+    {
+      "line": 27,
+      "text": "    manifest = pub.manifest(read(f\"manifests/{before['head']}.json\", before['head']))"
+    },
+    {
+      "line": 43,
+      "text": "            groups.setdefault(index.leaf_prefix(entry['h']), {}).setdefault(entry['h'], []).append("
+    },
+    {
+      "line": 44,
+      "text": "                dict(mid=entry['mid'], sha256=checksum, href='../' + pub.object_path('records', checksum)))"
+    },
+    {
+      "line": 49,
+      "text": "        index.prefix(p)"
+    },
+    {
+      "line": 58,
+      "text": "        obj = dict(v=index.VERSION, source=source, prefix=p)"
+    },
+    {
+      "line": 73,
+      "text": "        entries = [dict(h=h, atoms=sorted(atoms, key=lambda a: (a['mid'], a['sha256'])))"
+    },
+    {
+      "line": 88,
+      "text": "            raise ValueError('discovery path escape')"
+    },
+    {
+      "line": 94,
+      "text": "        raise ValueError('source head changed')"
+    }
+  ],
+  "experimental/punktto-discovery-index/src/discovery/geohash.py": [
+    {
+      "line": 21,
+      "text": "        mid = (low + high) / 2"
+    },
+    {
+      "line": 22,
+      "text": "        bit = int((lon, lat)[axis] >= mid)"
+    },
+    {
+      "line": 23,
+      "text": "        bounds[axis] = [mid, high] if bit else [low, mid]"
+    },
+    {
+      "line": 45,
+      "text": "def decode(prefix):"
+    },
+    {
+      "line": 46,
+      "text": "    if not isinstance(prefix, str) or not 1 <= len(prefix) <= 12 or any(c not in ALPHABET for c in prefix):"
+    },
+    {
+      "line": 47,
+      "text": "        raise ValueError('prefix')"
+    },
+    {
+      "line": 49,
+      "text": "    bits = ''.join(format(ALPHABET.index(c), '05b') for c in prefix)"
+    },
+    {
+      "line": 52,
+      "text": "        mid = (low + high) / 2"
+    },
+    {
+      "line": 53,
+      "text": "        bounds[i % 2] = [mid, high] if bit == '1' else [low, mid]"
+    }
+  ],
+  "experimental/punktto-discovery-index/tests/test_robustness.py": [
+    {
+      "line": 6,
+      "text": "from punkti_node.config import load_config"
+    },
+    {
+      "line": 8,
+      "text": "from discovery import index"
+    },
+    {
+      "line": 9,
+      "text": "from discovery.client import Client"
+    },
+    {
+      "line": 10,
+      "text": "from discovery.generator import generate"
+    },
+    {
+      "line": 16,
+      "text": "        before = {str(p.relative_to(self.discovery)): p.read_bytes() for p in self.discovery.rglob('*') if p.is_file()}"
+    },
+    {
+      "line": 18,
+      "text": "        after = {str(p.relative_to(self.discovery)): p.read_bytes() for p in self.discovery.rglob('*') if p.is_file()}"
+    },
+    {
+      "line": 25,
+      "text": "        self.assertEqual(result['source']['head'], self.head['head'])"
+    },
+    {
+      "line": 27,
+      "text": "        with self.assertRaisesRegex(ValueError, 'source head differs'):"
+    },
+    {
+      "line": 30,
+      "text": "    def test_atomic_root_children_order(self):"
+    },
+    {
+      "line": 49,
+      "text": "    def test_interrupted_and_changed_head_expose_no_new_root(self):"
+    },
+    {
+      "line": 66,
+      "text": "        old = (self.discovery / 'index.json').read_bytes()"
+    },
+    {
+      "line": 70,
+      "text": "        self.assertEqual((self.discovery / 'index.json').read_bytes(), old)"
+    },
+    {
+      "line": 75,
+      "text": "        path = self.discovery / desc['href']"
+    },
+    {
+      "line": 85,
+      "text": "            self.assertEqual(result['source']['head'], self.head['head'])"
+    },
+    {
+      "line": 106,
+      "text": "                index.prefix(bad)"
+    },
+    {
+      "line": 121,
+      "text": "                index.leaf_prefix(bad)"
+    },
+    {
+      "line": 122,
+      "text": "        obj = dict(self.root, unanchored=next(iter(self.root['children'].values())))"
+    },
+    {
+      "line": 144,
+      "text": "        path = self.publication / 'manifests' / (self.head['head'] + '.json')"
+    },
+    {
+      "line": 155,
+      "text": "                entry['index'] = 'https://a.example/publication/discovery/index.json'"
+    },
+    {
+      "line": 156,
+      "text": "            config_file = self.directory / 'node.json'"
+    },
+    {
+      "line": 157,
+      "text": "            config_file.write_text(json.dumps({'web': {'enabled': False}, 'bootstrap': {'nodes': [entry]}}))"
+    },
+    {
+      "line": 158,
+      "text": "            config = load_config(config_file, {})"
+    },
+    {
+      "line": 160,
+      "text": "            node.config = config"
+    },
+    {
+      "line": 167,
+      "text": "            config_file.write_text(json.dumps({'web': {'enabled': False}, 'bootstrap': {'nodes': [dict(legacy, **extra)]}}))"
+    },
+    {
+      "line": 169,
+      "text": "                load_config(config_file, {})"
+    },
+    {
+      "line": 174,
+      "text": "        obj = index.validate((self.discovery / desc['href']).read_bytes())"
+    },
+    {
+      "line": 179,
+      "text": "        (self.discovery / desc['href']).write_bytes(raw)"
+    },
+    {
+      "line": 180,
+      "text": "        (self.discovery / 'index.json').write_bytes(pub.canonical(child))"
+    },
+    {
+      "line": 190,
+      "text": "            path = self.discovery / desc['href']"
+    },
+    {
+      "line": 197,
+      "text": "    def test_root_replace_is_same_directory_and_atomic(self):"
+    },
+    {
+      "line": 198,
+      "text": "        old = (self.discovery / 'index.json').read_bytes()"
+    },
+    {
+      "line": 199,
+      "text": "        original = pub.os.replace"
+    },
+    {
+      "line": 201,
+      "text": "        def replace(src, dest):"
+    },
+    {
+      "line": 210,
+      "text": "        with patch.object(pub.os, 'replace', replace):"
+    },
+    {
+      "line": 213,
+      "text": "        self.assertNotEqual((self.discovery / 'index.json').read_bytes(), old)"
+    },
+    {
+      "line": 221,
+      "text": "        with self.assertRaisesRegex(ValueError, 'discovery path escape'):"
+    },
+    {
+      "line": 227,
+      "text": "        root = dict(self.head, seq=self.head['seq'] + 1)"
+    },
+    {
+      "line": 237,
+      "text": "        (self.discovery / 'index.json').write_bytes(pub.canonical(obj))"
+    }
+  ],
+  "docs/DISCOVERY_AI_READ.md": [
+    {
+      "line": 13,
+      "text": "Unanchored records are listed separately."
+    },
+    {
+      "line": 15,
+      "text": "The discovery index is a prototype navigation aid, **not verified content**."
+    },
+    {
+      "line": 19,
+      "text": "Optional: [snapshot, hash, and authorship verification](proposals/PUNKTO_DISCOVERY_INDEX_V1.md#4-client-behaviour-get-only)."
+    }
+  ],
+  "docs/proposals/PUNKTO_DISCOVERY_INDEX_V1.md": [
+    {
+      "line": 1,
+      "text": "# Punkto discovery v1 \u2014 static GeoHash density index (Layer-4 prototype)"
+    },
+    {
+      "line": 15,
+      "text": "The discovery index is a **derived, static, read-only side index** over an"
+    },
+    {
+      "line": 17,
+      "text": "truth: it is bound to one publication manifest `head` and is useless without it."
+    },
+    {
+      "line": 25,
+      "text": "Version string: `punkti/discovery/0.1`."
+    },
+    {
+      "line": 27,
+      "text": "Every discovery object is canonical JSON (same rules as the frozen publication:"
+    },
+    {
+      "line": 35,
+      "text": "| `v` | string | exactly `punkti/discovery/0.1` |"
+    },
+    {
+      "line": 36,
+      "text": "| `source` | object | `{\"head\": <manifest content address>, \"seq\": <manifest seq>}` \u2014 the immutable snapshot binding |"
+    },
+    {
+      "line": 37,
+      "text": "| `prefix` | string | the GeoHash prefix this object describes; `\"\"` for the root object |"
+    },
+    {
+      "line": 38,
+      "text": "| `atoms` | integer | number of indexed atom records below this prefix (\u2265 0) |"
+    },
+    {
+      "line": 39,
+      "text": "| `addresses` | integer | number of **distinct exact `h` strings** below this prefix (\u2265 0) |"
+    },
+    {
+      "line": 51,
+      "text": "  \"prefix\": \"\","
+    },
+    {
+      "line": 52,
+      "text": "  \"source\": {\"head\": \"<64 hex>\", \"seq\": 1},"
+    },
+    {
+      "line": 53,
+      "text": "  \"v\": \"punkti/discovery/0.1\""
+    },
+    {
+      "line": 57,
+      "text": "`children` maps a child GeoHash prefix to a child descriptor:"
+    },
+    {
+      "line": 65,
+      "text": "A child descriptor always carries: child prefix counts (`atoms`, `addresses`),"
+    },
+    {
+      "line": 67,
+      "text": "`href` is relative to the **discovery root directory** (the directory that"
+    },
+    {
+      "line": 79,
+      "text": "        {\"href\": \"../records/ab/abcd...\", \"mid\": \"punkti/0.6:<64 hex>\", \"sha256\": \"<64 hex>\"}"
+    },
+    {
+      "line": 83,
+      "text": "  \"prefix\": \"9q8zhu0000\","
+    },
+    {
+      "line": 84,
+      "text": "  \"source\": {\"head\": \"<64 hex>\", \"seq\": 1},"
+    },
+    {
+      "line": 85,
+      "text": "  \"v\": \"punkti/discovery/0.1\""
+    },
+    {
+      "line": 91,
+      "text": "* Atom entries are `{mid, sha256, href}`; `href` is relative to the discovery root"
+    },
+    {
+      "line": 93,
+      "text": "  (so, from `<publication>/discovery/`, it is `../records/<sha[:2]>/<sha>`)."
+    },
+    {
+      "line": 94,
+      "text": "* `mid` is the atom identity. It is **not** a spatial or HTTP locator."
+    },
+    {
+      "line": 96,
+      "text": "### 1.4 Unanchored atoms (`h == \"\"`)"
+    },
+    {
+      "line": 98,
+      "text": "Unanchored atoms are represented **separately**, never as a prefix and never as"
+    },
+    {
+      "line": 102,
+      "text": "\"unanchored\": {\"atoms\": 1, \"addresses\": 1, \"href\": \"d/<sha256>.json\", \"sha256\": \"<64 hex>\"}"
+    },
+    {
+      "line": 105,
+      "text": "The referenced object is a terminal object with `prefix: \"\"` and the same"
+    },
+    {
+      "line": 110,
+      "text": "The discovery tree uses **three** prefix levels: depth **2**, depth **6**, depth"
+    },
+    {
+      "line": 119,
+      "text": "Occupied prefixes only produce objects; empty prefixes produce nothing."
+    },
+    {
+      "line": 120,
+      "text": "`~` (the frozen unanchored index key) is never a prefix."
+    },
+    {
+      "line": 122,
+      "text": "Prefixes are always the **canonical padded-10 publication leaf** prefixes,"
+    },
+    {
+      "line": 130,
+      "text": "synthetic corpus of increasing size, the number of generated discovery files and"
+    },
+    {
+      "line": 134,
+      "text": "## 3. Snapshot binding, ordering and atomic exposure"
+    },
+    {
+      "line": 137,
+      "text": "   `head`, and validates both with the frozen reader/validator code."
+    },
+    {
+      "line": 138,
+      "text": "2. Every generated object embeds the same `source.head` / `source.seq`."
+    },
+    {
+      "line": 141,
+      "text": "4. `index.json` is exposed atomically (write to a temporary file in the same"
+    },
+    {
+      "line": 142,
+      "text": "   directory, then `os.replace`). A reader therefore never sees a root pointer"
+    },
+    {
+      "line": 144,
+      "text": "5. If the publication's `head` changes while the generator runs, the run fails"
+    },
+    {
+      "line": 149,
+      "text": "   that wants freshness must compare `source.head` with the publication root."
+    },
+    {
+      "line": 161,
+      "text": "3. Walk `children` by prefix to the exact address; read `entries`."
+    },
+    {
+      "line": 168,
+      "text": "* a child object missing or hash-mismatched \u2192 treat the discovery branch as"
+    },
+    {
+      "line": 174,
+      "text": "recomputing the MID and validating the Ed25519 signature over the canonical atom"
+    },
+    {
+      "line": 203,
+      "text": "The 6-character region `9q8zhu` is the coarse discovery prefix; the bridge spans"
+    },
+    {
+      "line": 204,
+      "text": "many finer cells, so discovery by prefix \u2014 not precise named-landmark lookup \u2014"
+    },
+    {
+      "line": 212,
+      "text": "   an unanchored atom; and an empty region. Assert exact unique-address and"
+    },
+    {
+      "line": 218,
+      "text": "   the authoritative frozen reader and the immutable source `head`."
+    },
+    {
+      "line": 219,
+      "text": "3. **Golden Gate.** Prefix-based discovery from the approximate bridge"
+    },
+    {
+      "line": 222,
+      "text": "   linkage, atomic exposure/ordering, changing source head, missing/corrupt"
+    },
+    {
+      "line": 225,
+      "text": "   discovery files, and the request count and byte size for (a) an unknown"
+    }
+  ],
+  "punkti_node/config.py": [
+    {
+      "line": 1,
+      "text": "\"\"\"Strict YAML configuration; environment overrides YAML overrides defaults.\"\"\""
+    },
+    {
+      "line": 15,
+      "text": "    'publication': {'enabled': True, 'path': None, 'packs': False, 'serve_prefix': '/publication'},"
+    },
+    {
+      "line": 36,
+      "text": "    'PUNKTO_PUBLICATION_SERVE_PREFIX': ('publication', 'serve_prefix', str),"
+    },
+    {
+      "line": 40,
+      "text": "def load_config(path=None, environ=None):"
+    },
+    {
+      "line": 42,
+      "text": "    path = env.get('PUNKTO_NODE_CONFIG', path)"
+    },
+    {
+      "line": 43,
+      "text": "    config = deepcopy(DEFAULTS)"
+    },
+    {
+      "line": 48,
+      "text": "            raise ValueError('configuration must be a YAML mapping')"
+    },
+    {
+      "line": 51,
+      "text": "                raise ValueError(f'unknown configuration section: {section}')"
+    },
+    {
+      "line": 53,
+      "text": "                config[section] = value"
+    },
+    {
+      "line": 56,
+      "text": "                    raise ValueError(f'invalid configuration section: {section}')"
+    },
+    {
+      "line": 57,
+      "text": "                config[section].update(value)"
+    },
+    {
+      "line": 61,
+      "text": "                config[section][key] = convert(env[variable])"
+    },
+    {
+      "line": 67,
+      "text": "                if isinstance(default, str) and not isinstance(config[section][key], str):"
+    },
+    {
+      "line": 69,
+      "text": "    nodes = config['bootstrap']['nodes']"
+    },
+    {
+      "line": 92,
+      "text": "    web = config['web']"
+    },
+    {
+      "line": 113,
+      "text": "    publication = config['publication']"
+    },
+    {
+      "line": 117,
+      "text": "        publication['path'] = str(Path(config['storage']['data_path']) / 'publication')"
+    },
+    {
+      "line": 122,
+      "text": "    if not isinstance(publication['serve_prefix'], str) or not publication['serve_prefix'].startswith('/'):"
+    },
+    {
+      "line": 123,
+      "text": "        raise ValueError('publication.serve_prefix must start with /')"
+    },
+    {
+      "line": 124,
+      "text": "    if publication['serve_prefix'] != '/' and publication['serve_prefix'].endswith('/'):"
+    },
+    {
+      "line": 125,
+      "text": "        raise ValueError('publication.serve_prefix must not end with /')"
+    },
+    {
+      "line": 126,
+      "text": "    if any(part in ('', '.', '..') for part in publication['serve_prefix'].split('/')[1:]):"
+    },
+    {
+      "line": 127,
+      "text": "        raise ValueError('publication.serve_prefix must be a clean path prefix')"
+    },
+    {
+      "line": 128,
+      "text": "    net = config['network']"
+    },
+    {
+      "line": 136,
+      "text": "    if not config['storage']['data_path']:"
+    },
+    {
+      "line": 138,
+      "text": "    if config['logging']['level'] not in ('debug', 'info', 'warning', 'error'):"
+    },
+    {
+      "line": 142,
+      "text": "    for origin in net['peers'] + [net['advertise_url'], config['node']['public_url']]:"
+    },
+    {
+      "line": 147,
+      "text": "    if not isinstance(config['subscriptions'], list):"
+    },
+    {
+      "line": 150,
+      "text": "        config['subscriptions'] = [Subscription(**s).wire() for s in config['subscriptions']]"
+    },
+    {
+      "line": 153,
+      "text": "    config['config_loaded'] = bool(path)"
+    },
+    {
+      "line": 154,
+      "text": "    config['config_path'] = Path(path).name if path else None"
+    },
+    {
+      "line": 155,
+      "text": "    return config"
+    }
+  ],
+  "punkti_node/store.py": [
+    {
+      "line": 44,
+      "text": "            self.atomic('meta.json', self.meta)"
+    },
+    {
+      "line": 62,
+      "text": "    def atomic(self, name, value):"
+    },
+    {
+      "line": 71,
+      "text": "                os.replace(temporary, self.path / name)"
+    },
+    {
+      "line": 131,
+      "text": "    def __init__(self, config):"
+    },
+    {
+      "line": 132,
+      "text": "        self.config = config"
+    },
+    {
+      "line": 133,
+      "text": "        self.durable = DurableStore(config['storage']['data_path'])"
+    },
+    {
+      "line": 134,
+      "text": "        super().__init__([Subscription(**s) for s in config['subscriptions']],"
+    },
+    {
+      "line": 135,
+      "text": "                         config['network']['peers'], self.durable.meta['epoch'])"
+    },
+    {
+      "line": 148,
+      "text": "            publication_config = self.config['publication']"
+    },
+    {
+      "line": 149,
+      "text": "            if publication_config['enabled']:"
+    },
+    {
+      "line": 150,
+      "text": "                self.publication = Publisher(publication_config['path'], packs=publication_config['packs'])"
+    },
+    {
+      "line": 151,
+      "text": "                self.publication_reader = Reader(packs=publication_config['packs'])"
+    },
+    {
+      "line": 196,
+      "text": "            self.durable.atomic('cursors.json', {"
+    },
+    {
+      "line": 209,
+      "text": "        The static publication indexes records by their ``punkti/0.6`` MID, so a"
+    },
+    {
+      "line": 269,
+      "text": "                    head=publication['head'] if publication else None,"
+    },
+    {
+      "line": 280,
+      "text": "                     for entry in sorted(self.config['bootstrap']['nodes'],"
+    },
+    {
+      "line": 300,
+      "text": "            node = self.config['node']"
+    },
+    {
+      "line": 302,
+      "text": "                            branding=self.config['branding'], version=version,"
+    },
+    {
+      "line": 305,
+      "text": "                            peers=self.config['network']['peers'], epoch=self.epoch,"
+    },
+    {
+      "line": 309,
+      "text": "                            config_loaded=self.config['config_loaded'], config_path=self.config['config_path'])"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'pwa/ai.html'
+      - 'pwa/ai-bootstrap.html'
       - 'scripts/qa/tests/test_ai_entrance_copy.py'
       - '.github/workflows/ai-first-copy.yml'
   workflow_dispatch:

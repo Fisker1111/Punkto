@@ -67,7 +67,7 @@ def atomic_write(output: Path, content: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", default="pwa/ai.html")
+    parser.add_argument("--source", default="pwa/ai-bootstrap.html")
     parser.add_argument("--origin", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--check", action="store_true")

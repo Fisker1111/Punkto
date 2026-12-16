@@ -1,0 +1,52 @@
+{
+  "a": {
+    "build_ms": 4758.850600000001,
+    "counts": {
+      "address_count": 10,
+      "atom_count": 15,
+      "record_count": 15
+    },
+    "files_written": 144,
+    "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-checks-clLlGX/a"
+  },
+  "b": {
+    "build_ms": 3224.080385,
+    "counts": {
+      "address_count": 10,
+      "atom_count": 15,
+      "record_count": 15
+    },
+    "files_written": 144,
+    "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-checks-clLlGX/b"
+  },
+  "determinism": {
+    "files": 246,
+    "sha256_cmp": "PASS every generated file"
+  },
+  "entrance_bytes": 3988,
+  "generated_at": {
+    "changed": [
+      "index.json"
+    ]
+  },
+  "json_html_equivalence": {
+    "exact_render_cmp": "PASS",
+    "immutable_pairs": 31
+  },
+  "max_html_bytes": 10302,
+  "max_json_bytes": 5660,
+  "real_fidelity": "15 exact validated carrier atoms, h/t/x/refs/envelope equal",
+  "relocation": {
+    "allocated_bytes": 1155072,
+    "body_bytes": 499539,
+    "files": 246,
+    "local_file_html_links_checked": 207,
+    "network_requests": 0,
+    "relative_links_checked": 726
+  }
+}
+

@@ -69,6 +69,16 @@ jobs:
           node pwa/test-ai-hostile.mjs
           node pwa/test-ai-cli.mjs
 
+      - name: Publish and verify the isolated static Discover and Read fixture
+        run: |
+          node experimental/ceo-155-minimal-static-ai/test_release.mjs "$RUNNER_TEMP/punkto-static-ai"
+          tar --dereference -czf "$RUNNER_TEMP/punkto-static-ai.tar.gz" -C "$RUNNER_TEMP/punkto-static-ai" ai
+      - uses: actions/upload-artifact@v4
+        with:
+          name: punkto-static-ai-preview
+          path: ${{ runner.temp }}/punkto-static-ai.tar.gz
+          retention-days: 7
+
       - name: M8 UX regression suite (reply grouping, trust labels, feed consistency)
         run: node pwa/test-punkto-m8-ux.mjs
 
@@ -115,7 +125,7 @@ jobs:
       - name: Install Punkti node test runtime
         run: python -m pip install -r node/requirements.txt cryptography PyYAML
       - name: Run HTTP public-write safety and hostile tests
-        run: python3 -m unittest punkti_node.test_write_safety -v
+        run: python3 -m unittest punkti_node.test_write_safety punkti_node.test_web -v
       - name: Run static two-node parity proof
         run: python3 -m unittest punkti_node.test_two_node_parity -v
       - name: Run HTTP-only independent-store proof

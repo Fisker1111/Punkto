@@ -1,0 +1,22 @@
+[
+  {
+    "command": "node pwa/test-ai-coldstart.mjs",
+    "exit": 1
+  },
+  {
+    "command": "node pwa/test-ai-first-agent.mjs",
+    "exit": 1
+  },
+  {
+    "command": "node pwa/test-ai-cli.mjs",
+    "exit": 1
+  },
+  {
+    "command": "node pwa/test-punkto-m8-ux.mjs",
+    "exit": 0
+  },
+  {
+    "command": "node pwa/test-punkto-m8b-map-first.mjs",
+    "exit": 0
+  }
+]

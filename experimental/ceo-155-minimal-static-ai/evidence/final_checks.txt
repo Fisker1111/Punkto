@@ -1,0 +1,16 @@
+PASS: syntax experimental/ceo-155-minimal-static-ai/build_bundle.mjs
+PASS: syntax experimental/ceo-155-minimal-static-ai/cache_demo.mjs
+PASS: syntax experimental/ceo-155-minimal-static-ai/coldstart_walk.mjs
+PASS: syntax experimental/ceo-155-minimal-static-ai/common.mjs
+PASS: syntax experimental/ceo-155-minimal-static-ai/generate_projection.mjs
+PASS: syntax experimental/ceo-155-minimal-static-ai/offline_verify.mjs
+PASS: syntax experimental/ceo-155-minimal-static-ai/test_projection_safety.mjs
+PASS: static structure and all relative links: ai.html (5872 bytes)
+PASS: static structure and all relative links: ai-advanced.html (4215 bytes)
+PASS: static structure and all relative links: publication/projection/index.html (10993 bytes)
+PASS: bundle pages equal candidate source files
+PASS: projection occupancy, publication binding and JSON links
+{"occupied_prefixes": {"0n": 2, "5j": 1, "94": 1, "dq": 2, "e7": 1, "s0": 2, "u3": 4, "u4": 1, "ys": 1}, "projection_sha256": "fbee950a2e87c86c54e0f5af3ff5e5ff5d7544def8278d3dd8226618f0f2fe9a"}
+PASS: Python syntax experimental/ceo-155-minimal-static-ai/verify_bundle.py
+PASS: Python syntax experimental/ceo-155-minimal-static-ai/mirror_snapshot.py
+PASS: git diff --check

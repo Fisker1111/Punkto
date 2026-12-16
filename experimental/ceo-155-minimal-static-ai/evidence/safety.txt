@@ -1,0 +1,8 @@
+PASS: no active script/img/event attribute from payload
+PASS: escaped script is inert text
+PASS: raw HTML variant escaped
+PASS: JSON text fidelity
+PASS: x.raw fallback fidelity
+PASS: metadata escaped
+PASS: all corrupted records reported; no output written
+TEST-ONLY fixture directory: /home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-GWQ5xj

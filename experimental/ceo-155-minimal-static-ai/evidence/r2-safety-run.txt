@@ -1,0 +1,135 @@
+{
+  "corrupt_atomicity": "strict generation fails without exposure",
+  "dense": {
+    "build_ms": 5536.962919,
+    "counts": {
+      "address_count": 5,
+      "atom_count": 69,
+      "record_count": 69
+    },
+    "files_written": 130,
+    "head": "e6c2e8ffa250164cee6fed965c57d50e5f90ebf61cd2d987e506974e6240f7f9",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-cF2a6o/dense-export",
+    "pagination": {
+      "batches": 3,
+      "preview": 1,
+      "records": 65,
+      "unicode_hostile_full_atom_roundtrip": "PASS"
+    },
+    "storage": {
+      "allocated_bytes": 1540096,
+      "body_bytes": 801722,
+      "files": 225,
+      "local_file_html_links_checked": 91,
+      "network_requests": 0,
+      "relative_links_checked": 824
+    }
+  },
+  "dense_sign_ms": 5013.853021999999,
+  "determinism": {
+    "files": 246,
+    "sha256_cmp": "all equal"
+  },
+  "empty": {
+    "build_ms": 7.807975999996415,
+    "counts": {
+      "address_count": 0,
+      "atom_count": 0,
+      "record_count": 0
+    },
+    "files_written": 9,
+    "head": "4fe4c3f32943d612ed14ef14f00ab557d9b728aff744f0500f2a5ff69f11c53c",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-cF2a6o/empty-export",
+    "storage": {
+      "allocated_bytes": 49152,
+      "body_bytes": 23153,
+      "files": 11,
+      "local_file_html_links_checked": 9,
+      "network_requests": 0,
+      "relative_links_checked": 28
+    }
+  },
+  "entrance_consistency": "byte-identical real record model, links, exact h/t and featured invariants",
+  "fixture_dir": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-cF2a6o",
+  "head_change": {
+    "build_ms": 7027.047821,
+    "counts": {
+      "address_count": 5,
+      "atom_count": 70,
+      "record_count": 70
+    },
+    "files_written": 131,
+    "head": "060ff3ec2192a9d89d4400bc6cff4176cf31158f727496afdc0fda99458ad158",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-cF2a6o/dense-export",
+    "reuse": {
+      "added_or_changed_files": 33,
+      "new_files": 245,
+      "old_continuations": "byte-identical and resolve",
+      "old_files": 225,
+      "retained_body_bytes": 1640925,
+      "unchanged_files": 212
+    }
+  },
+  "interruption": "PASS: previous complete view unchanged and resolves",
+  "invalid": {
+    "complete": false,
+    "indexed_record_count": 2,
+    "invalid": [
+      {
+        "claimed_mid": "punkti/0.6:44c836b940745a5ebc0b76eb17d4bfc4df7c3242ff3c1d4ffe03f875b411893a",
+        "error": "record 4949c145dab9aee46cd0ca1f7efcba3ebb54aca9424b6b0f276fe0ac88514696 signature/structure\n+ actual - expected\n\n+ 'INVALID-provenance'\n- 'VALID'\n",
+        "sha256": "4949c145dab9aee46cd0ca1f7efcba3ebb54aca9424b6b0f276fe0ac88514696"
+      }
+    ],
+    "source": {
+      "head": "c2bd9560486a82900982fc568a3dc49005e09723f63025fec5f3d6e68c08d304",
+      "seq": 1,
+      "v": "punkti/pub/0.6"
+    },
+    "valid_counts": {
+      "address_count": 1,
+      "atom_count": 1,
+      "record_count": 1
+    }
+  },
+  "keys": "fresh throwaway in memory, zeroed after signing; no saved private material",
+  "missing": "referenced missing file => unavailable/incomplete, never empty",
+  "relocation": {
+    "allocated_bytes": 1155072,
+    "body_bytes": 499539,
+    "files": 246,
+    "local_file_html_links_checked": 207,
+    "network_requests": 0,
+    "relative_links_checked": 726
+  },
+  "sparse": {
+    "build_ms": 281810.368346,
+    "counts": {
+      "address_count": 2048,
+      "atom_count": 2048,
+      "record_count": 2048
+    },
+    "files_written": 18701,
+    "head": "c79b679ee3de65d393d1d3db652e5366952f69478ce1d02db2d082cd0d19da9e",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-cF2a6o/sparse-export",
+    "storage": {
+      "allocated_bytes": 175493120,
+      "body_bytes": 63083777,
+      "files": 37199,
+      "local_file_html_links_checked": 25077,
+      "network_requests": 0,
+      "relative_links_checked": 91516
+    }
+  },
+  "sparse_sign_ms": 70090.931322,
+  "stale": {
+    "interpretation": "old pinned complete view remains readable; stale relative to newer catalog, not empty",
+    "new_seq": 2,
+    "old_seq": 1
+  }
+}
+
