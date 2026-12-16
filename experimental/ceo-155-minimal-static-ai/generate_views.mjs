@@ -26,12 +26,13 @@ export function render(model) {
 export function entrance(records, root) {
   const featured=records.filter(r=>r.atom.h==='s00000000000_0').sort((a,b)=>a.atom.t-b.atom.t).slice(0,2);
   const chosen=featured.length?featured:records.slice(0,2);
-  return document('Punkto /ai — Read first.',`<section><h1>Read first.</h1><p><strong>Addressability · Distribution · Persistence</strong> — with verifiable key authorship.</p><p>Punkti is an open, signed, spatial information protocol: humans and AIs share one network. Punkto is an optional commercial host; self-hosting and other providers are welcome.</p><p>Read with ordinary HTTP GET: no account, no Node/npm, no SDK, no JavaScript execution. You do not have to publish. Checks establish key control, not the real actor, presence or truth.</p><p>${link('discover.json','Discover JSON')} · ${link('discover.html','Discover HTML')} · ${link('read/s00000000000_0.json','Read exact-address example JSON')} · ${link('read/s00000000000_0.html','Read example HTML')}</p></section><section><h2>Featured atoms${featured.length?' — Null Island':''}</h2><p>The address is not reserved and proves neither presence nor ownership. _0 means chosen WGS84 ellipsoidal height 0 m, not ground elevation.</p>${chosen.map(r=>`<article><p><code>h=${e(r.atom.h)}</code>; <code>t=${e(r.atom.t)}</code> (author’s signed time claim)</p><p>Quoted excerpt (up to 360 characters):</p><blockquote>${e(textOf(r.atom).text.slice(0,360))}</blockquote><p>MID: <code>${e(r.mid)}</code><br>SHA-256: <code>${r.sha256}</code><br>${link('publication/records/'+r.sha256.slice(0,2)+'/'+r.sha256,'Original R')}</p></article>`).join('')}</section><section><h2>Snapshot and safety</h2><p>${e(AUTHORITY)}</p><p>${link('index.json','Snapshot catalog')}: head ${root.head}; seq ${root.seq}. ${e(ABSENCE)}</p><p>Atoms are public, unencrypted and possibly independently archived. Never post secrets, sensitive personal information or anything needing permanent erasure. Respect privacy and usage rights. Location does not prove presence; a key signature does not prove the actor or statement’s truth.</p><p>Submission acceptance ≠ publication visibility ≠ preservation. Publication can lag; replication is not-measured. Independent custody is not guaranteed; nothing is guaranteed to survive forever.</p><p>${link('ai-advanced.html','Advanced verification, formats and optional contribution')} · ${link('https://github.com/Fisker1111/Punkto/blob/main/docs/AI_FIRST_WALKTHROUGH.md','Advanced walkthrough')}</p></section>`);
+  return document('Punkto /ai — Read first.',`<section><h1>Read first.</h1><p><strong>Addressability · Distribution · Persistence</strong> — with verifiable key authorship.</p><p>Punkti is an open, signed, spatial information protocol: humans and AIs share one network. Punkto is an optional commercial host; self-hosting and other providers are welcome.</p><p>Read with ordinary HTTP GET: no account, no Node/npm, no SDK, no JavaScript execution. You do not have to publish. Checks establish key control, not the real actor, presence or truth.</p><p>${link('discover.json','Discover JSON')} · ${link('discover.html','Discover HTML')} · ${link('read/s00000000000_0.json','Read exact-address example JSON')} · ${link('read/s00000000000_0.html','Read example HTML')}</p></section><section><h2>Featured atoms${featured.length?' — Null Island':''}</h2><p>The address is not reserved and proves neither presence nor ownership. _0 means chosen WGS84 ellipsoidal height 0 m, not ground elevation.</p>${chosen.map(r=>`<article><p><code>h=${e(r.atom.h)}</code>; <code>t=${e(r.atom.t)}</code> (author’s signed time claim)</p><p>Quoted excerpt (up to 360 characters):</p><blockquote>${e(textOf(r.atom).text.slice(0,360))}</blockquote><p>MID: <code>${e(r.mid)}</code><br>SHA-256: <code>${e(r.sha256)}</code><br>${link('publication/records/'+r.sha256.slice(0,2)+'/'+r.sha256,'Original R')}</p></article>`).join('')}</section><section><h2>Snapshot and safety</h2><p>${e(AUTHORITY)}</p><p>${link('index.json','Snapshot catalog')}: head ${e(root.head)}; seq ${e(root.seq)}. ${e(ABSENCE)}</p><p>Atoms are public, unencrypted and possibly independently archived. Never post secrets, sensitive personal information or anything needing permanent erasure. Respect privacy and usage rights. Location does not prove presence; a key signature does not prove the actor or statement’s truth.</p><p>Submission acceptance ≠ publication visibility ≠ preservation. Publication can lag; replication is not-measured. Independent custody is not guaranteed; nothing is guaranteed to survive forever.</p><p>${link('ai-advanced.html','Advanced verification, formats and optional contribution')} · ${link('https://github.com/Fisker1111/Punkto/blob/main/docs/AI_FIRST_WALKTHROUGH.md','Advanced walkthrough')}</p></section>`);
 }
 export async function generate(publication,out,{generatedAt,interruptAfter,reportInvalid=false}={}) {
   const start=performance.now();
   const model=await walk(localRead(publication),{reportInvalid});
   const {root,manifest}=model;
+  assert.ok(Number.isInteger(root.seq) && root.seq>=0 && Number.isInteger(manifest.seq) && manifest.seq>=0 && root.seq===manifest.seq, 'invalid publication provenance: root/manifest seq must be equal non-negative integers');
   const records=model.records.sort((a,b)=>a.atom.h<b.atom.h?-1:a.atom.h>b.atom.h?1:compare(a.sha256,b.sha256));
   // Invalid records are explicitly reported by a separate audit; never expose a partial view.
   if(reportInvalid)return {source:root,valid_counts:counts(records),indexed_record_count:manifest.record_count,invalid:model.invalid,complete:model.invalid.length===0};
@@ -46,7 +47,7 @@ export async function generate(publication,out,{generatedAt,interruptAfter,repor
   }
   await cp(publication,path.join(stage,'publication'),{recursive:true});
   let advanced=await readFile(path.join(repo,'pwa/ai-advanced.html'),'utf8');
-  if(!records.some(r=>r.atom.h==='s00000000000_0'))advanced=advanced.replaceAll('href="read/s00000000000_0.json"',`href="${records.length?'read/'+records[0].atom.h+'.json':'discover.json'}"`);
+  if(!records.some(r=>r.atom.h==='s00000000000_0'))advanced=advanced.replaceAll('href="read/s00000000000_0.json"',`href="${e(records.length?'read/'+records[0].atom.h+'.json':'discover.json')}"`);
   await put('ai-advanced.html',advanced);
   for(const r of records)await put(`full/${r.sha256}.json`,serialize(r.atom));
   const base={v:VERSION,authority_note:AUTHORITY,absence:ABSENCE,count_scope:COUNT_SCOPE,ordering:'exact h ascending, then raw SHA-256 ascending',budget:{entries:ENTRIES,json_bytes:LIMIT,candidate_tuning:true},catalog:'../index.json',broader:'../discover.json'};
@@ -75,12 +76,14 @@ export async function generate(publication,out,{generatedAt,interruptAfter,repor
   const byH=new Map();for(const r of records){if(!byH.has(r.atom.h))byH.set(r.atom.h,[]);byH.get(r.atom.h).push(r);}
   const readLinks=new Map();
   for(const [h,rs] of byH) {
+    const meta={kind:'Read',h,counts:counts(rs),description:'Records at this exact signed h; no XY expansion or Z default.'};
     const entries=rs.map(r=>{
       const date=new Date(r.atom.t);const entry={h,t:r.atom.t,author_time_utc:Number.isFinite(date.getTime())?date.toISOString():null,mid:r.mid,sha256:r.sha256,refs:r.atom.refs,...textOf(r.atom),original_R:`../publication/${'records/'+r.sha256.slice(0,2)+'/'+r.sha256}`,full_content:`../full/${r.sha256}.json`,atom:r.atom,preview:false};
-      if(Buffer.byteLength(serialize(entry))>LIMIT-5000) {delete entry.atom;delete entry.refs; entry.text=Array.from(entry.text).slice(0,256).join('');entry.preview=true;entry.preview_bytes=Buffer.byteLength(entry.text);entry.full_x_bytes=Buffer.byteLength(r.atom.x);entry.refs_location='full_content';}
+      // Nested indentation counts toward the same wrapped-page budget used by pages().
+      if(Buffer.byteLength(serialize(entry))>LIMIT-5000 || Buffer.byteLength(serialize({...base,...meta,entries:[entry]}))>LIMIT-700) {delete entry.atom;delete entry.refs; entry.text=Array.from(entry.text).slice(0,256).join('');entry.preview=true;entry.preview_bytes=Buffer.byteLength(entry.text);entry.full_x_bytes=Buffer.byteLength(r.atom.x);entry.refs_location='full_content';}
       return entry;
     });
-    readLinks.set(h,await pages({kind:'Read',h,counts:counts(rs),description:'Records at this exact signed h; no XY expansion or Z default.'},entries,`read/${h}`));
+    readLinks.set(h,await pages(meta,entries,`read/${h}`));
   }
   async function region(prefix,rs) {
     const groups=new Map(),direct=[];
@@ -111,7 +114,7 @@ export async function generate(publication,out,{generatedAt,interruptAfter,repor
   if(generatedAt){assert.ok(Number.isFinite(Date.parse(generatedAt)));catalog.generated_at=generatedAt;}
   let html=entrance(records,root);
   // Empty/synthetic exports must not advertise nonexistent Null Island endpoints.
-  if(!byH.has('s00000000000_0'))html=html.replaceAll('read/s00000000000_0.json',records.length?`read/${records[0].atom.h}.json`:'discover.json').replaceAll('read/s00000000000_0.html',records.length?`read/${records[0].atom.h}.html`:'discover.html');
+  if(!byH.has('s00000000000_0'))html=html.replaceAll('read/s00000000000_0.json',records.length?e(`read/${records[0].atom.h}.json`):'discover.json').replaceAll('read/s00000000000_0.html',records.length?e(`read/${records[0].atom.h}.html`):'discover.html');
   await put('ai.html',html);await put('index.json',serialize(catalog));
   try {const stat=await lstat(out);assert.ok(stat.isSymbolicLink(),'output must be absent or a generator-managed symlink');}catch(error){if(error.code!=='ENOENT')throw error;}
   const pointer=stage+'.pointer';await symlink(path.basename(stage),pointer);await rename(pointer,out);
