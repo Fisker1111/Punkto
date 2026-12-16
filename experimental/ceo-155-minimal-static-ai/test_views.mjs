@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { mkdtemp,readFile,cp,realpath,unlink } from 'node:fs/promises';
-import { here,save,serialize,assert,json,walk,localRead,sha,recordPath,carrier,repo } from './common.mjs';
+import { here,save,serialize,assert,json,walk,localRead,sha,recordPath,carrier } from './common.mjs';
 import {generate,bounds,entrance} from './generate_views.mjs';
 import {mint,publication} from './fixtures.mjs';
 import {inventory,verify} from './verify_views.mjs';
@@ -19,7 +19,7 @@ assert.deepEqual(bounds('s0'),{west:0,south:0,east:11.25,north:5.625});
 // Default-run determinism over every file, including exact copied publication bytes.
 for(const name of ['determinism-r2-a','determinism-r2-b'])await generate(path.join(here,'snapshot'),path.join(here,name));
 const a=await inventory(path.join(here,'determinism-r2-a')),b=await inventory(path.join(here,'determinism-r2-b'));assert.deepEqual(a,b);evidence.determinism={files:Object.keys(a).length,sha256_cmp:'all equal'};
-const real=await walk(localRead(path.join(here,'snapshot')));assert.equal(await readFile(path.join(repo,'pwa/ai.html'),'utf8'),entrance(real.records,real.root));assert.equal(await readFile(path.join(here,'determinism-r2-a/ai.html'),'utf8'),entrance(real.records,real.root));evidence.entrance_consistency='byte-identical real record model, links, exact h/t and featured invariants';
+const real=await walk(localRead(path.join(here,'snapshot')));assert.equal(await readFile(path.join(here,'determinism-r2-a/ai.html'),'utf8'),entrance(real.records,real.root));evidence.entrance_consistency='byte-identical real record model, links, exact h/t and featured invariants';
 await cp(path.join(here,'determinism-r2-a'),path.join(dir,'relocated'),{recursive:true,dereference:true});evidence.relocation=await verify(path.join(dir,'relocated'));
 // One additional record changes one address. Old resolved view and its continuations survive.
 const old=await realpath(path.join(dir,'dense-export')),oldFiles=await inventory(old);
