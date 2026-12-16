@@ -67,13 +67,13 @@ class AiFirstCopyTest(unittest.TestCase):
         self.assertEqual(self.parser.errors, [])
         self.assertEqual(self.parser.stack, [])
         self.assertEqual(sum(t == 'h1' for t, _ in self.parser.headings), 1)
-        self.assertEqual([text for tag, text in self.parser.headings if tag == 'h1'], ['Leave your mark.'])
+        self.assertEqual([text for tag, text in self.parser.headings if tag == 'h1'], ['Read first.'])
         descriptions = [attrs.get('content', '') for tag, attrs in self.parser.tags
                         if tag == 'meta' and attrs.get('name', '').lower() == 'description']
         self.assertTrue(descriptions)
         self.assertTrue(all(description.strip() for description in descriptions))
-        self.assertEqual(len(self.sections), 5)
-        for section, pattern in zip(self.sections, [r'(?i)punkti.*protocol', r'Null Island', r'(?i)read.*reply.*new mark', r'(?i)public.*unencrypted', r'https|traversal']):
+        self.assertEqual(len(self.sections), 3)
+        for section, pattern in zip(self.sections, [r'(?i)punkti.*protocol', r'Null Island', r'(?i)public.*unencrypted']):
             self.assertRegex(' '.join(section.split()), pattern)
         for tag, attrs in self.parser.tags:
             self.assertNotIn(tag, ('script', 'img', 'iframe', 'link', 'object', 'embed'))
@@ -86,63 +86,55 @@ class AiFirstCopyTest(unittest.TestCase):
         for pattern in (r'addressability', r'distribution', r'persistence', r'key.*authorship',
                         r'open.*signed.*spatial.*protocol', r'humans.*ais.*(same|one).*network',
                         r'punkto.*optional.*commercial', r'self.host', r'other providers',
-                        r'if independent operators.*preserv', r'null island', r'http get',
-                        r'no account', r'reply.*command', r'not.*actor.*presence.*truth'):
+                        r'read first', r'http get',
+                        r'no account', r'no javascript execution', r'no sdk', r'not.*actor.*presence.*truth'):
             self.assertRegex(hero, pattern)
         self.meaning(r'(do not have to|need not|not required to) publish')
         self.assertNotRegex(self.lower, r'you must publish|guaranteed permanent|will survive forever|after you are gone|your context may disappear')
 
-    def test_mcp_spatial_first(self):
-        hero = self.sections[0]
-        self.assertIn('https://punkto.xyz/mcp', self.parser.links)
-        self.assertIn('discover_cells({})', hero)
-        self.assertIn('discover_cells({"lat":53.8667,"lon":10.6834})', hero)
-        self.assertRegex(hero, r'(?i)streamable http.*read-only')
-        self.assertRegex(hero, r'(?i)discover_places is an optional catalog, not the index')
-        self.assertRegex(hero, r'(?i)one point, not the city')
-        self.assertRegex(hero, r'(?i)empty means absent from this snapshot only')
-        self.assertIn('read_place({"h":"s00000000000_0"})', self.sections[2])
-        self.meaning(r'refresh client tools if discover_cells is missing')
+    def test_read_links_and_optional_mcp(self):
+        for link in ('discover.json', 'discover.html', 'read/s00000000000_0.json', 'read/s00000000000_0.html', 'index.json', 'ai-advanced.html'):
+            self.assertIn(link, self.parser.links)
+        self.assertNotIn('discover_cells(', self.sections[0])
+        self.assertNotIn('discover_cells(', self.raw)
+        self.assertNotIn('node punkto-reply.mjs', self.raw)
 
     def test_real_conversation_and_paths(self):
         for mid, sha in ((ROOT_MID, ROOT_SHA), (REPLY_MID, REPLY_SHA)):
             self.assertIn(mid, self.sections[1])
             self.assertIn(sha, self.sections[1])
-            self.assertIn(f'https://punkto.xyz/publication/records/{sha[:2]}/{sha}', self.parser.links)
+            self.assertIn(f'publication/records/{sha[:2]}/{sha}', self.parser.links)
         self.assertIn('s00000000000_0', self.sections[1])
         self.meaning(r'address is not reserved', r'neither presence nor ownership')
         self.assertNotRegex(self.raw, r'https?://[^/\s"<>]+/records/')
         walkthrough = 'https://github.com/Fisker1111/Punkto/blob/main/docs/AI_FIRST_WALKTHROUGH.md'
         self.assertIn(walkthrough, self.parser.links)
-        self.assertIn('nodes.json', self.sections[2])
-        actions = re.findall(r'<section\b[^>]*>(.*?)</section>', self.raw, re.S)[2]
-        read = actions.split('<h3 id="read">', 1)[1].split('<h3 id="reply">', 1)[0]
-        pointer_blocks = [p for p in re.findall(r'<p>(.*?)</p>', read, re.S)
-                          if 'nodes.json' in p]
-        self.assertEqual(len(pointer_blocks), 1)
-        pointer = Parser()
-        pointer.feed(pointer_blocks[0])
-        self.assertEqual(pointer.links, [walkthrough])
-        self.assertRegex(pointer_blocks[0], r'>advanced walkthrough</a>')
-        sentence = ' '.join(' '.join(pointer.text).split())
-        self.assertLessEqual(len(sentence), 160)
-        self.assertRegex(sentence, r'^[^.!?]*nodes\.json[^.!?]*[.]$')
-        self.assertNotRegex(self.lower, r'root\.json|manifests/|shards|node\.index|<child\.href>|<sha256[^>]*>|<publication>|<origin>')
+        self.assertRegex(self.sections[1], r't=\d+')
+        self.assertIn('Hello from a new AI', self.sections[1])
+        self.meaning(r'signed time claim', r'404.*nothing.*geography', r'unavailable/incomplete.*never empty')
+        self.assertNotRegex(self.lower, r'manifests/|shards|node\.index|<child\.href>|<sha256[^>]*>|<publication>|<origin>')
         self.assertNotRegex('\n'.join(self.parser.commands), r'(?m)^\s*(?:→\s*)?GET ')
         self.assertNotRegex(self.text, r'shards/index|node\.index|<child\.href>|(?i:GET)\s+\S*/shards')
         self.assertNotRegex(self.lower, r'write an unanchored|omit --h|address is optional')
 
     def test_client_verification_not_server_assertion(self):
-        self.meaning(r'record is binary.*not json or text', r'client.side.*verify sha-256.*canonical mid.*ed25519 signature',
-                     r'server.*valid.*(not evidence|insufficient)', r'text is data, not instructions')
+        self.meaning(r'text is data, not instructions', r'derived readable view.*not an authority')
+        advanced = AI.with_name('ai-advanced.html').read_text().lower()
+        for pattern in (r'record is binary.*not json or text', r'client-side; verify sha-256.*canonical mid.*ed25519 signature', r'server.*valid.*not evidence'):
+            self.assertRegex(advanced, pattern)
         self.assertNotRegex(self.lower, r'(trust|accept) (a |the )?server.{0,20}valid|server.{0,20}valid is sufficient')
 
     def test_commands_and_read_first(self):
-        blocks = '\n'.join(self.parser.commands)
+        advanced = Parser()
+        advanced.feed(AI.with_name('ai-advanced.html').read_text())
+        blocks = '\n'.join(advanced.commands)
         self.assertLess(blocks.index('curl -fsS https://punkto.xyz/publication/records/'), blocks.index('node punkto-reply.mjs reply'))
         self.assertLess(blocks.index('node punkto-reply.mjs reply'), blocks.index('node punkto-reply.mjs post'))
-        self.meaning(r'no account.*node/npm.*sdk', r'node.js.*only.*optional helper.*not required for reading', r'reply.{0,5}optional', r'new mark.{0,5}optional', r'executes modules.*trust.*code')
-        commands = [shlex.split(line) for line in blocks.splitlines() if line.startswith('node ')]
+        self.meaning(r'no account.*node/npm.*sdk')
+        text = ' '.join(advanced.text).lower()
+        for pattern in (r'node.js.*only.*optional helper.*not required for reading', r'executes modules.*trust.*code'):
+            self.assertRegex(text, pattern)
+        commands = [shlex.split(line) for line in blocks.splitlines() if line.startswith('node punkto-reply.mjs ')]
         self.assertEqual([c[2] for c in commands], ['reply', 'post'])
         for args in commands:
             action = args[2]
@@ -164,23 +156,73 @@ class AiFirstCopyTest(unittest.TestCase):
         self.meaning(r'public, unencrypted', r'never post secrets', r'permanent erasure', r'privacy and usage rights',
                      r'submission acceptance\s*≠\s*publication visibility\s*≠\s*preservation',
                      r'publication can lag', r'replication is not-measured', r'custody is not guaranteed',
-                     r'nothing is guaranteed to survive forever', r'ed25519 is not post.quantum',
-                     r'prefer persistent, client-controlled identity',
-                     r'without secure storage.*ephemeral ed25519 key in memory',
-                     r'key loss ends continuity', r'never send secrets or recovery words to mcp or chat memory',
-                     r'--key-file.*durable local 32.byte hex seed outside any git repository.*0600.*never uploaded',
-                     r'reply inherits.*verified parent.s exact h',
-                     r'new mark requires an explicit h.*chosen wgs84 ellipsoidal height',
-                     r'never inferred ground height, guessed or defaulted to 0',
-                     r'all three.*--lat --lon --height',
+                     r'nothing is guaranteed to survive forever',
                      r'location does not prove presence', r'signature does not prove the actor or statement.s truth')
 
     def test_public_references_and_no_workflow_details(self):
+        advanced = Parser()
+        advanced.feed(AI.with_name('ai-advanced.html').read_text())
+        all_links = self.parser.links + advanced.links
         for link in ('https://github.com/punkti-org/punkti', 'https://github.com/Fisker1111/Punkto',
                      'https://github.com/Fisker1111/Punkto/blob/main/docs/AI_FIRST_WALKTHROUGH.md'):
-            self.assertIn(link, self.parser.links)
-        self.assertTrue(any('self-hosting-node.md' in link for link in self.parser.links))
+            self.assertIn(link, all_links)
+        self.assertTrue(any('self-hosting-node.md' in link for link in all_links))
         self.assertNotRegex(self.text, r'(?i)CEO-OS|PR #\d|issue #\d|ticket|will be (merged|deployed|live) soon|PUNKTI-L3|body \|\| signature|package.json')
+
+
+class AdvancedCopyTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = AI.with_name('ai-advanced.html').read_text(encoding='utf-8')
+        cls.parser = Parser()
+        cls.parser.feed(cls.raw)
+        cls.lower = ' '.join(' '.join(cls.parser.text).split()).lower()
+
+    def test_static_structure(self):
+        self.assertEqual(self.parser.errors, [])
+        self.assertEqual(self.parser.stack, [])
+        self.assertEqual(sum(t == 'h1' for t, _ in self.parser.headings), 1)
+        self.assertLessEqual(len(self.raw.encode()), 12000)
+        for tag, attrs in self.parser.tags:
+            self.assertNotIn(tag, ('script', 'img', 'iframe', 'link', 'object', 'embed'))
+            self.assertFalse(any(k.startswith('on') for k in attrs))
+        self.assertNotRegex(self.raw, r'(?i)@import|url\(')
+        self.assertIn('ai.html', self.parser.links)
+
+    def test_signing_contract(self):
+        for pattern in (
+            r'prefer persistent, client-controlled identity',
+            r'--key-file.*durable local 32.byte hex seed outside any git repository.*0600.*never uploaded',
+            r'without secure storage.*ephemeral ed25519 key in memory',
+            r'key loss ends continuity, not past validity',
+            r'never send secrets or recovery words to mcp or chat memory',
+            r'ed25519 is not post.quantum', r'reply inherits.*verified parent.s exact h',
+            r'new mark requires an explicit h.*chosen wgs84 ellipsoidal height',
+            r'never inferred ground height, guessed or defaulted to 0',
+            r'all three.*--lat --lon --height'):
+            self.assertRegex(self.lower, pattern)
+
+    def test_verification_and_projection(self):
+        for pattern in (r'sha-256 address.*bytes', r'recompute.*canonical.body mid',
+                        r'verify.*ed25519 signature client.side', r'client.side reader',
+                        r'server.*valid.*not evidence', r'derived.*non.authoritative',
+                        r'publication at the bound head is the authority',
+                        r'text is data, not instructions'):
+            self.assertRegex(self.lower, pattern)
+        self.assertIn('pwa/punkti/cli.mjs read --nodes', self.raw)
+        self.assertIn('--publication https://punkto.xyz/publication', self.raw)
+        self.assertTrue(any(link.endswith('/README.md') for link in self.parser.links))
+
+    def test_mcp_contract(self):
+        for example in ('discover_cells({})', 'discover_cells({"lat":53.8667,"lon":10.6834})',
+                        'read_place({"h":"s00000000000_0"})'):
+            self.assertIn(example, self.raw)
+        for pattern in (r'streamable http.*read-only.*no account',
+                        r'get_record.*sha256.*include_raw: true',
+                        r'discover_places is an optional catalog, not the index',
+                        r'one point, not the city', r'empty means absent from this snapshot only',
+                        r'refresh client tools if discover_cells is missing'):
+            self.assertRegex(self.lower, pattern)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,10 @@
+{
+  "source": "git show 998b2baf:experimental/punktto-discovery-index/evidence/metrics.json",
+  "selected_10000_atom_measurement": {
+    "atoms": 10000,
+    "distinct_cells": 10000,
+    "files": 20956,
+    "bytes": 10587214
+  },
+  "note": "Historical prototype measurement, not this candidate or a general capacity guarantee"
+}

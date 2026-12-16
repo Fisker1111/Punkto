@@ -1,0 +1,107 @@
+# Static Discover/Read candidate (CEO-OS #155 round 2)
+
+The primary view is now `export/index.json`, format `punkti/discover-read/0.1`.
+`generate_projection.mjs` and the historical evidence remain only as the superseded
+unbounded projection baseline. Do not use that generator for this candidate.
+No dependencies, frozen protocol changes, node changes, or deployment are included.
+
+## Reproduce offline
+
+From the repository root, Node 22+ and Python 3 (this run used Node 26.9.0):
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+E=experimental/ceo-155-minimal-static-ai
+node "$E/generate_views.mjs" --publication "$E/snapshot" --out "$E/export"
+node "$E/test_projection_safety.mjs"
+node "$E/measure_views.mjs"
+node "$E/cache_demo.mjs" "$E/export"
+node "$E/offline_verify.mjs" "$E/export/publication"
+node "$E/verify_views.mjs" "$E/export"
+python3 "$E/verify_bundle.py" "$E/export"
+node "$E/build_bundle.mjs" --out "$E/test-only-copy-new"
+python3 -m unittest discover -s scripts/qa/tests -p 'test_ai_entrance_copy.py' -v
+node pwa/test-ai-hostile.mjs
+node pwa/test-ai-coldstart.mjs
+node pwa/test-ai-first-agent.mjs
+node pwa/test-ai-cli.mjs
+node pwa/test-punkto-m8-ux.mjs
+node pwa/test-punkto-m8b-map-first.mjs
+```
+
+Choose a new bundle destination each time. The safety suite creates fresh signed
+fixtures in gitignored `test-only-*`, proves every-file SHA-256 determinism,
+head-change reuse, retained continuations, failed-build atomicity, missing-file
+semantics, exact Unicode/hostile JSON round trips and HTML escaping. It mints
+2,048 sparse atoms and a 69-record mixed dense/precision/height fixture with fresh
+throwaway keys held only in memory and zeroed after use. This is measured work,
+not a claim about 10,000-atom performance. Fixture publications are never mixed
+with the real export. `measure_views` consumes the safety suite's fixture paths.
+
+Compatibility tests are authorized to POST only to their isolated loopback
+fixtures; candidate mirror/generator/walker tooling stays GET-only. The sandbox
+denies socket binding for Codex runs, so the four network compatibility harnesses
+were run and PASS in the authorized host environment (2026-12-16), transcript
+`evidence/r2-host-verification.json`; remote CI remains tracked on the PR.
+
+## Layout and publication
+
+`export/` is an atomic symlink to a retained sibling `test-only-view-*` generation.
+A build validates the pinned source first, copies exact publication bytes, writes
+referenced full atoms and pages, and writes entrance/catalog last. A temporary
+symlink is atomically renamed over the export pointer. `--interrupt-after N`
+throws after writing N files in staging, before exposure. There is no live-server
+operation. Old generations remain usable; old immutable objects are also copied
+forward so an in-flight continuation through the current export still resolves.
+Copy with symlink dereferencing (`build_bundle.mjs` does this) to create a portable
+ordinary directory. Do not copy just the symlink. No retention garbage collector
+is implemented; retention has a measured storage cost.
+
+- Convenient mutable links: `ai.html`, `index.json`, `discover.json/.html`,
+  `discover/<prefix>.json/.html`, `read/<exact-h>.json/.html` (and `.p2` etc).
+- Immutable JSON: `pages/<SHA256-of-JSON-bytes>.json`.
+- Immutable HTML: `html/<SHA256-of-HTML-bytes>.html`.
+- `full/<raw-R-sha256>.json`: exact existing carrier atom, not a new envelope.
+  The name is **raw R identity**, not a claim that JSON has that hash.
+- `publication/`: exact pinned source objects; `root.json` remains mutable.
+
+A page's JSON `html` link names its paired immutable HTML. HTML displays the same
+model, escaped as inert text, with visible navigation links. It includes readable
+derived text separately from the exact atom; never execute payloads. Continuation
+links are immutable. Broader navigation explicitly refreshes catalog context; it
+is not an immutable snapshot continuation. The retained old export is a complete
+view with its own broader-navigation aliases.
+
+Addresses sort by exact h; variants sort by raw hash. The candidate budgets are
+50 entries and 32 KiB JSON, whichever first. Prefixes use standard interval-decoded
+bounds and collapse single-child chains. Counts distinguish MID, raw hash, and h.
+Every count and absence claim is publisher/snapshot scoped. Short XY remains coarse;
+padded publication lower-edge keys are only indexing keys. `_0` is not ground.
+
+`--generated-at ISO` is optional and changes only the catalog. Default generation
+has no wall-clock metadata. `--report-invalid` returns an explicit audit with valid
+counts, indexed record count and invalid variants; it does not expose a partial
+view. The normal generator fails strictly on any invalid record.
+
+## Evidence and limits
+
+Historical files in `evidence/` are preserved. Round-2 results use `r2-*`; earlier
+`r2-*-contradiction` files describe resolved historical stops. Failed development
+runs also remain, alongside the final passing file-level suite.
+
+Walk/cache timings are file-backed simulated GETs, not real HTTP/network timings
+or fresh ordinary-AI sessions. `coldstart_walk.mjs` retains its original HTTP
+baseline CLI and exports `walkViews` for Discover/Read (used by `measure_views`).
+The before comparison requires client-side carrier decoding; after needs only
+JSON/HTML. Byte counts are uncompressed bodies, not headers/TLS. Local HTML checks
+parse actual file links; they are not graphical-browser or physical USB/CD-ROM
+trials. Three fresh sessions across two genuinely different AI browsing environments
+remain a product acceptance gate and cannot be substituted by these scripted tests.
+The subsequent host browser evidence (`evidence/r2-browser-sessions.json`) records
+three fresh sessions plus relocation in one real headless Chromium environment;
+the second environment is unavailable (capability blocker). No human session
+was performed, and screenshots were not committed.
+
+See `CONTRACT_EXAMPLES.md`, `REPORT.md`, `CACHE_HEADERS.md`, and
+`CONTRIBUTION_LIMITS.md`. Production mounting at `/ai/` and `/ai` slash handling
+are separate release work, not implemented here.

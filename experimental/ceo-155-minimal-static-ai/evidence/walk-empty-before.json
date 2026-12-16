@@ -1,0 +1,40 @@
+{
+  "atoms": 0,
+  "bytes": 1794,
+  "files": 3,
+  "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+  "log": [
+    {
+      "bytes": 433,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/nodes.json"
+    },
+    {
+      "bytes": 105,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/root.json"
+    },
+    {
+      "bytes": 796,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/manifests/c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5.json"
+    },
+    {
+      "bytes": 460,
+      "method": "GET",
+      "status": 404,
+      "url": "http://127.0.0.1:8765/publication/h/0/0/"
+    }
+  ],
+  "mode": "before",
+  "prefix": "00",
+  "reader": "projection data / structural metadata; no binary decoding",
+  "requests": 4,
+  "result": "empty: absent from this snapshot only",
+  "scenario": "empty",
+  "simulated": true,
+  "with_records": false
+}

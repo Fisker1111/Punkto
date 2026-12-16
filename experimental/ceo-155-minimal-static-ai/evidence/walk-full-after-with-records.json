@@ -1,0 +1,112 @@
+{
+  "atoms": 15,
+  "bytes": 14679,
+  "files": 16,
+  "head": "c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5",
+  "log": [
+    {
+      "bytes": 10303,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/projection/index.json"
+    },
+    {
+      "bytes": 280,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/20/20ec90ddd6754cf383b6ffaaa5908139d3d9c6a6cd768f33ef8ca5a46a0eb288"
+    },
+    {
+      "bytes": 286,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/ff/ffe03107de01f6796e145906bfef2c6e7821a5f77e822500bb0fee49345be986"
+    },
+    {
+      "bytes": 267,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/53/53fec5da0e226a6ecaa779b9d348c76f9b2414f7737caafaaf13069480a95ce5"
+    },
+    {
+      "bytes": 267,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/c3/c3d1a10a97a2b527f3a8a667a8776e5ca9fa71ce60dd0ddcf3fe2926a13797f4"
+    },
+    {
+      "bytes": 267,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/38/389d3b9331d9e62938e243259aa5b780f94be10fab05cd1776e1cf423bf0a0b5"
+    },
+    {
+      "bytes": 273,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/3d/3d76391682aadddac3f8d580c7cceeec9c7be7752e009bbd9c8937ec19eb19d8"
+    },
+    {
+      "bytes": 269,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/37/37da82fb7bcc57bceb1f925f7e1f1e0bd6391521c82da2c7e3e5e2834f41d7fb"
+    },
+    {
+      "bytes": 298,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/0c/0c7259dac68a6f3bab62f0f57691d586aec4955d173cb7103bd37f85a8e0169b"
+    },
+    {
+      "bytes": 447,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/24/2446a3b353e451b99c8868fbed544e9d7b3378e63dc0837a54171f88244e2f2d"
+    },
+    {
+      "bytes": 354,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/21/21cbb254c6902c1ae3c5ccb573f34e476cafdc6ac8f9205ea366ba728cd9379a"
+    },
+    {
+      "bytes": 213,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/32/3248f85e0f7406e6f526a618abadb4aff705c7f76582ae2ada8c494c592c1d48"
+    },
+    {
+      "bytes": 254,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/55/55e184f62a7e0f61b2c4d85f30c5a5f8ba19fa388050f802249019255ec0778d"
+    },
+    {
+      "bytes": 265,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/db/db1a95385171073552237efac4ca3f0835fcfc8b63ac8e76f04c875484327306"
+    },
+    {
+      "bytes": 367,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/7f/7f342f1c62369126f70b90b12738c312d661721ee9cc87063d5877cdbf70b53f"
+    },
+    {
+      "bytes": 269,
+      "method": "GET",
+      "status": 200,
+      "url": "http://127.0.0.1:8765/publication/records/88/88f68c67951e001e2a5f6afaf69db000d4ba57b7e6291b4ac1cffb297f4ebb05"
+    }
+  ],
+  "mode": "after",
+  "prefix": null,
+  "reader": "projection data / structural metadata; no binary decoding",
+  "requests": 16,
+  "result": "PASS",
+  "scenario": "full",
+  "simulated": true,
+  "with_records": true
+}

@@ -1,0 +1,222 @@
+{
+  "description": "file-backed cache-aware GET simulation; current headers from preserved mirror; new derived pages conservatively no-cache in baseline",
+  "network_requests": 0,
+  "reports": [
+    {
+      "mode": "observed-baseline",
+      "walks": [
+        {
+          "bytes": 19082,
+          "log": [
+            {
+              "bytes": 3988,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "ai.html",
+              "method": "GET"
+            },
+            {
+              "bytes": 899,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "index.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 5660,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "pages/1ddb2a88d21f8067c384c4ded7d44f81102ce873b31196e2b22f8c746398308b.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 1903,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "pages/14027c002fca9f09f9b2b127e382bd379ce35e3fbac0464798f1b9470fef4d44.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 1870,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "pages/f6e8b340d4d4fbca6655b7d3127aebcdd5884ec35519cfd9e19571b6dde1624c.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 3398,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "pages/15038397032d859d7b68f3f42f69953e2c4ba591fbef093e5f5adfdc7a7df531.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 396,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "full/20ec90ddd6754cf383b6ffaaa5908139d3d9c6a6cd768f33ef8ca5a46a0eb288.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 280,
+              "cache_control": "public, max-age=3600",
+              "file": "publication/records/20/20ec90ddd6754cf383b6ffaaa5908139d3d9c6a6cd768f33ef8ca5a46a0eb288",
+              "method": "GET"
+            },
+            {
+              "bytes": 402,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "full/ffe03107de01f6796e145906bfef2c6e7821a5f77e822500bb0fee49345be986.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 286,
+              "cache_control": "public, max-age=3600",
+              "file": "publication/records/ff/ffe03107de01f6796e145906bfef2c6e7821a5f77e822500bb0fee49345be986",
+              "method": "GET"
+            }
+          ],
+          "requests": 10
+        },
+        {
+          "bytes": 18516,
+          "log": [
+            {
+              "bytes": 3988,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "ai.html",
+              "method": "GET"
+            },
+            {
+              "bytes": 899,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "index.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 5660,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "pages/1ddb2a88d21f8067c384c4ded7d44f81102ce873b31196e2b22f8c746398308b.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 1903,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "pages/14027c002fca9f09f9b2b127e382bd379ce35e3fbac0464798f1b9470fef4d44.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 1870,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "pages/f6e8b340d4d4fbca6655b7d3127aebcdd5884ec35519cfd9e19571b6dde1624c.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 3398,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "pages/15038397032d859d7b68f3f42f69953e2c4ba591fbef093e5f5adfdc7a7df531.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 396,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "full/20ec90ddd6754cf383b6ffaaa5908139d3d9c6a6cd768f33ef8ca5a46a0eb288.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 402,
+              "cache_control": "no-cache, no-store, must-revalidate",
+              "file": "full/ffe03107de01f6796e145906bfef2c6e7821a5f77e822500bb0fee49345be986.json",
+              "method": "GET"
+            }
+          ],
+          "requests": 8
+        }
+      ]
+    },
+    {
+      "mode": "proposed",
+      "walks": [
+        {
+          "bytes": 19082,
+          "log": [
+            {
+              "bytes": 3988,
+              "cache_control": "no-cache",
+              "file": "ai.html",
+              "method": "GET"
+            },
+            {
+              "bytes": 899,
+              "cache_control": "no-cache",
+              "file": "index.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 5660,
+              "cache_control": "public, max-age=31536000, immutable",
+              "file": "pages/1ddb2a88d21f8067c384c4ded7d44f81102ce873b31196e2b22f8c746398308b.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 1903,
+              "cache_control": "public, max-age=31536000, immutable",
+              "file": "pages/14027c002fca9f09f9b2b127e382bd379ce35e3fbac0464798f1b9470fef4d44.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 1870,
+              "cache_control": "public, max-age=31536000, immutable",
+              "file": "pages/f6e8b340d4d4fbca6655b7d3127aebcdd5884ec35519cfd9e19571b6dde1624c.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 3398,
+              "cache_control": "public, max-age=31536000, immutable",
+              "file": "pages/15038397032d859d7b68f3f42f69953e2c4ba591fbef093e5f5adfdc7a7df531.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 396,
+              "cache_control": "public, max-age=31536000, immutable",
+              "file": "full/20ec90ddd6754cf383b6ffaaa5908139d3d9c6a6cd768f33ef8ca5a46a0eb288.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 280,
+              "cache_control": "public, max-age=31536000, immutable",
+              "file": "publication/records/20/20ec90ddd6754cf383b6ffaaa5908139d3d9c6a6cd768f33ef8ca5a46a0eb288",
+              "method": "GET"
+            },
+            {
+              "bytes": 402,
+              "cache_control": "public, max-age=31536000, immutable",
+              "file": "full/ffe03107de01f6796e145906bfef2c6e7821a5f77e822500bb0fee49345be986.json",
+              "method": "GET"
+            },
+            {
+              "bytes": 286,
+              "cache_control": "public, max-age=31536000, immutable",
+              "file": "publication/records/ff/ffe03107de01f6796e145906bfef2c6e7821a5f77e822500bb0fee49345be986",
+              "method": "GET"
+            }
+          ],
+          "requests": 10
+        },
+        {
+          "bytes": 4887,
+          "log": [
+            {
+              "bytes": 3988,
+              "cache_control": "no-cache",
+              "file": "ai.html",
+              "method": "GET"
+            },
+            {
+              "bytes": 899,
+              "cache_control": "no-cache",
+              "file": "index.json",
+              "method": "GET"
+            }
+          ],
+          "requests": 2
+        }
+      ]
+    }
+  ],
+  "simulated": true
+}
+

@@ -1,0 +1,444 @@
+{
+  "dense": {
+    "after_discovery": {
+      "bytes": 15235,
+      "content": {
+        "exposed_entries": 1,
+        "h": "u3bu00000000_23",
+        "preview": false,
+        "t": 2,
+        "text": "exact u3bu00000000_23"
+      },
+      "elapsed_ms": 3.0163420000000087,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 3839,
+          "method": "GET",
+          "url": "https://static.invalid/ai.html"
+        },
+        {
+          "bytes": 2110,
+          "method": "GET",
+          "url": "https://static.invalid/discover.json"
+        },
+        {
+          "bytes": 1852,
+          "method": "GET",
+          "url": "https://static.invalid/pages/58df662959d471b970848a85bff0803ff660895856e4e4bffd6ceb7e6cd515c9.json"
+        },
+        {
+          "bytes": 3431,
+          "method": "GET",
+          "url": "https://static.invalid/pages/e96c5655acd76a10b63f95c54674b4155c3159269b1c32097f3498a47aced9d2.json"
+        },
+        {
+          "bytes": 1834,
+          "method": "GET",
+          "url": "https://static.invalid/pages/3a36b9afb71695b0418865832aecb37451866fd0d376f6747fc9dfb6ff89ee7d.json"
+        },
+        {
+          "bytes": 2169,
+          "method": "GET",
+          "url": "https://static.invalid/pages/e866922af63049bb7bf01f31c8acc0128b8a62278bbf199f1a1799563a6f542d.json"
+        }
+      ],
+      "requests": 6,
+      "simulated": true,
+      "transport": "local files, zero network; not an ordinary-AI trial"
+    },
+    "after_featured": {
+      "bytes": 3839,
+      "content": "featured quoted text, exact h/t",
+      "elapsed_ms": 0.6766509999999926,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 3839,
+          "method": "GET",
+          "url": "https://static.invalid/ai.html"
+        }
+      ],
+      "requests": 1,
+      "simulated": true,
+      "transport": "local files, zero network; not an ordinary-AI trial"
+    },
+    "before_first": {
+      "bytes": 16255,
+      "content": {
+        "h": "s00000000000_0",
+        "t": 48,
+        "text": "dense record 48",
+        "text_source": "x.raw"
+      },
+      "elapsed_ms": 86.83338300000003,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 118,
+          "method": "GET",
+          "url": "root.json"
+        },
+        {
+          "bytes": 270,
+          "method": "GET",
+          "url": "manifests/475188373491d5d0515b4f6af02a7580285a5e0355a1c92ab485ea63f5cad68c.json"
+        },
+        {
+          "bytes": 177,
+          "method": "GET",
+          "url": "h/s/0/9ee111fdc8f528f387c02d7b2a0f7ca21eb863807bce77a307f4bb6c824c5d9a.json"
+        },
+        {
+          "bytes": 179,
+          "method": "GET",
+          "url": "h/s/0/0/6b6789055e772799edc8a6711d9126e41a0cb1d299f4b14bdecd1852b9534fd4.json"
+        },
+        {
+          "bytes": 181,
+          "method": "GET",
+          "url": "h/s/0/0/0/2ea44956625cb72cd963d3a27dc2960d6d395c315716883f2898bcfe7beff5c8.json"
+        },
+        {
+          "bytes": 183,
+          "method": "GET",
+          "url": "h/s/0/0/0/0/6d28c434fde26818f48444d747c3e01081f64d1986e3b72231e5578b691a6644.json"
+        },
+        {
+          "bytes": 185,
+          "method": "GET",
+          "url": "h/s/0/0/0/0/0/dfb82d2d9908f0f20f3150ac1e0b7c488b437ca051fefd44cf9e82e1943c4391.json"
+        },
+        {
+          "bytes": 187,
+          "method": "GET",
+          "url": "h/s/0/0/0/0/0/0/9f703c808b5189d83c9c99d55aaee23e41dbd363afa5996304882c291e820f2d.json"
+        },
+        {
+          "bytes": 189,
+          "method": "GET",
+          "url": "h/s/0/0/0/0/0/0/0/ecf7c5c36032b50c3547010617eb0b93ec015358bf811db3949e4f9ec0ea8506.json"
+        },
+        {
+          "bytes": 191,
+          "method": "GET",
+          "url": "h/s/0/0/0/0/0/0/0/0/3dcf5e84a4694a08cf96277493cf0225344b24804afb2f1d50dab31d680b59fd.json"
+        },
+        {
+          "bytes": 14211,
+          "method": "GET",
+          "url": "h/s/0/0/0/0/0/0/0/0/0/1779c74f68b290738834410d9df21fa4115d00bd5e4dde45af17ccb4528d60ae.json"
+        },
+        {
+          "bytes": 184,
+          "method": "GET",
+          "url": "records/03/03c4047183fd08c9d178bf91d1c57cd059aad337329375f3b47ff3a676ebd0fa"
+        }
+      ],
+      "note": "structural path from publication root, excluding old entrance/nodes; one record independently verified client-side",
+      "requests": 12
+    },
+    "storage": {
+      "allocated_bytes": 2043904,
+      "body_bytes": 839203,
+      "directory_allocated_bytes": 409600,
+      "file_allocated_bytes": 1634304,
+      "files": 245,
+      "local_file_html_links_checked": 109,
+      "network_requests": 0,
+      "relative_links_checked": 884
+    }
+  },
+  "real": {
+    "after_discovery": {
+      "bytes": 16756,
+      "content": {
+        "exposed_entries": 2,
+        "h": "0n5bvnczym_1",
+        "preview": false,
+        "t": 1793373303710,
+        "text": "CEO-OS#35 canary verification"
+      },
+      "elapsed_ms": 3.429038999999989,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 3988,
+          "method": "GET",
+          "url": "https://static.invalid/ai.html"
+        },
+        {
+          "bytes": 5597,
+          "method": "GET",
+          "url": "https://static.invalid/discover.json"
+        },
+        {
+          "bytes": 1903,
+          "method": "GET",
+          "url": "https://static.invalid/pages/5795295b173dd54dbc7ab647aa361057dc90712a89031c07b5ababd3d4b91c79.json"
+        },
+        {
+          "bytes": 1870,
+          "method": "GET",
+          "url": "https://static.invalid/pages/2fb68cddb44020c2abfa3736edff55d7221ed0b80ef77fa46626cc63d75c73e4.json"
+        },
+        {
+          "bytes": 3398,
+          "method": "GET",
+          "url": "https://static.invalid/pages/187447096fbf30e6fc7fa69f79fa2e744d44edf0c1d34f33843b7944e0b73c31.json"
+        }
+      ],
+      "requests": 5,
+      "simulated": true,
+      "transport": "local files, zero network; not an ordinary-AI trial"
+    },
+    "after_featured": {
+      "bytes": 3988,
+      "content": "featured quoted text, exact h/t",
+      "elapsed_ms": 2.090108999999984,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 3988,
+          "method": "GET",
+          "url": "https://static.invalid/ai.html"
+        }
+      ],
+      "requests": 1,
+      "simulated": true,
+      "transport": "local files, zero network; not an ordinary-AI trial"
+    },
+    "before_first": {
+      "bytes": 2848,
+      "content": {
+        "h": "0n5bvnczym_1",
+        "t": 1793373303710,
+        "text": "CEO-OS#35 canary verification",
+        "text_source": "x.text"
+      },
+      "elapsed_ms": 188.07604999999998,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 105,
+          "method": "GET",
+          "url": "root.json"
+        },
+        {
+          "bytes": 796,
+          "method": "GET",
+          "url": "manifests/c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5.json"
+        },
+        {
+          "bytes": 146,
+          "method": "GET",
+          "url": "h/0/n/f26bd1e05d358223ef7f35a9970579071521f79c08dbb50540e2a01941c8e899.json"
+        },
+        {
+          "bytes": 148,
+          "method": "GET",
+          "url": "h/0/n/5/ebf8668363d8cb3fbbf3cec4050ac50757f5225a67645cd9e869fb9211d9ee0a.json"
+        },
+        {
+          "bytes": 150,
+          "method": "GET",
+          "url": "h/0/n/5/b/5387d9cd59b6256f59be27da1d8a99c2c51f552551c29df6f9a9e7c0652f8154.json"
+        },
+        {
+          "bytes": 152,
+          "method": "GET",
+          "url": "h/0/n/5/b/v/d252fd2dd5c8c7921606e7f5be44f8d53bfec7d1c80f5cb5ab07a229aa9c5ee6.json"
+        },
+        {
+          "bytes": 154,
+          "method": "GET",
+          "url": "h/0/n/5/b/v/n/6780d98e8b26b974b6bee6c9f86bb1c30ac7057f7d80ff7062bdb040db1c5b12.json"
+        },
+        {
+          "bytes": 156,
+          "method": "GET",
+          "url": "h/0/n/5/b/v/n/c/292bdfb7eba528eabe10c3609e7d53780714da1403ab9fcfbfadfe042d704da6.json"
+        },
+        {
+          "bytes": 158,
+          "method": "GET",
+          "url": "h/0/n/5/b/v/n/c/z/1246927b520aa77ecfc782cb8b741cb3c5c2f4b9d52b0fdae98e61e4c726d773.json"
+        },
+        {
+          "bytes": 160,
+          "method": "GET",
+          "url": "h/0/n/5/b/v/n/c/z/y/38c625bc83e2baec222d82acf2daa3954d03a92f022fe1132c9f4ba9b8aa3548.json"
+        },
+        {
+          "bytes": 443,
+          "method": "GET",
+          "url": "h/0/n/5/b/v/n/c/z/y/m/a2b44341d33675c4723b4c1e9697cf261e23a2587c2239a6b523104e7b0d906d.json"
+        },
+        {
+          "bytes": 280,
+          "method": "GET",
+          "url": "records/20/20ec90ddd6754cf383b6ffaaa5908139d3d9c6a6cd768f33ef8ca5a46a0eb288"
+        }
+      ],
+      "note": "structural path from publication root, excluding old entrance/nodes; one record independently verified client-side",
+      "requests": 12
+    },
+    "storage": {
+      "allocated_bytes": 1974272,
+      "body_bytes": 722026,
+      "directory_allocated_bytes": 499712,
+      "file_allocated_bytes": 1474560,
+      "files": 308,
+      "local_file_html_links_checked": 298,
+      "network_requests": 0,
+      "relative_links_checked": 1061
+    }
+  },
+  "simulated": true,
+  "sparse": {
+    "after_discovery": {
+      "bytes": 54646,
+      "content": {
+        "exposed_entries": 1,
+        "h": "000bcdefghjk_23",
+        "preview": false,
+        "t": 0,
+        "text": "sparse 0"
+      },
+      "elapsed_ms": 5.677886000000171,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 3688,
+          "method": "GET",
+          "url": "https://static.invalid/ai.html"
+        },
+        {
+          "bytes": 26470,
+          "method": "GET",
+          "url": "https://static.invalid/discover.json"
+        },
+        {
+          "bytes": 20472,
+          "method": "GET",
+          "url": "https://static.invalid/pages/8cb1cf4b9474ff847b2f95ce6c19347bf351c345fd9d4302140397f7b24f1233.json"
+        },
+        {
+          "bytes": 1873,
+          "method": "GET",
+          "url": "https://static.invalid/pages/202858d22cb07a591856062e45ed7da45bab664fb369c50eee69f8d919d8365a.json"
+        },
+        {
+          "bytes": 2143,
+          "method": "GET",
+          "url": "https://static.invalid/pages/4d14e3a6a5a4adce11afd5f5562e29487f574a99370afc2f86c12650383fb800.json"
+        }
+      ],
+      "requests": 5,
+      "simulated": true,
+      "transport": "local files, zero network; not an ordinary-AI trial"
+    },
+    "after_featured": {
+      "bytes": 3688,
+      "content": "featured quoted text, exact h/t",
+      "elapsed_ms": 0.36165500000015527,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 3688,
+          "method": "GET",
+          "url": "https://static.invalid/ai.html"
+        }
+      ],
+      "requests": 1,
+      "simulated": true,
+      "transport": "local files, zero network; not an ordinary-AI trial"
+    },
+    "before_first": {
+      "bytes": 9648,
+      "content": {
+        "h": "000bcdefghjk_23",
+        "t": 0,
+        "text": "sparse 0",
+        "text_source": "x.raw"
+      },
+      "elapsed_ms": 88.70269099999996,
+      "files": 0,
+      "log": [
+        {
+          "bytes": 118,
+          "method": "GET",
+          "url": "root.json"
+        },
+        {
+          "bytes": 5108,
+          "method": "GET",
+          "url": "manifests/3d85ca08b123ea8238bea57c82680d4df208097be9ceddde3d1f8e9842b2c1f4.json"
+        },
+        {
+          "bytes": 2626,
+          "method": "GET",
+          "url": "h/0/0/e286b065cfdb7824681c0b507d52c7c8006837c97144cecadf0d7398d721f1a2.json"
+        },
+        {
+          "bytes": 179,
+          "method": "GET",
+          "url": "h/0/0/0/b96a10ac3bcfa1b918a81aafb68284b1517519f43e81aef917a43f2fb8fed19f.json"
+        },
+        {
+          "bytes": 181,
+          "method": "GET",
+          "url": "h/0/0/0/b/3b0f8f5e5e9f3ce423ef93bc13072bbf072da5d71ee44fb2ff9f58a07b004ae7.json"
+        },
+        {
+          "bytes": 183,
+          "method": "GET",
+          "url": "h/0/0/0/b/c/2345fb69aac119dbb73be734c81f29cb0b9875d4a999badc86e070936cb1a225.json"
+        },
+        {
+          "bytes": 185,
+          "method": "GET",
+          "url": "h/0/0/0/b/c/d/b6878a648f6c54090d7b851c38a86e86d18fa4dcf5354b061538d871752f6877.json"
+        },
+        {
+          "bytes": 187,
+          "method": "GET",
+          "url": "h/0/0/0/b/c/d/e/2e92a07306443145467b648ed48d9d46bea69b0dbd90ae563287edbd8baca5c1.json"
+        },
+        {
+          "bytes": 189,
+          "method": "GET",
+          "url": "h/0/0/0/b/c/d/e/f/164d279720578b7e6ac42024bef5d4451ff8e8ccacab8fa0f59a248560f99c78.json"
+        },
+        {
+          "bytes": 191,
+          "method": "GET",
+          "url": "h/0/0/0/b/c/d/e/f/g/a32ff2ba4ad949f1d3cc9be9667145a596c7b94b50c2719a2ae2266c3ad9a2e3.json"
+        },
+        {
+          "bytes": 324,
+          "method": "GET",
+          "url": "h/0/0/0/b/c/d/e/f/g/h/4c189f4817ee2cc0b210303b2a5bb7f9509052b1a7b34e8e4f805563e408cb8a.json"
+        },
+        {
+          "bytes": 177,
+          "method": "GET",
+          "url": "records/86/863e155dd05e56e593b340761c34a37ad2015421ae3d62559df3a1646c9f5ae7"
+        }
+      ],
+      "note": "structural path from publication root, excluding old entrance/nodes; one record independently verified client-side",
+      "requests": 12
+    },
+    "storage": {
+      "allocated_bytes": 245489664,
+      "body_bytes": 63083777,
+      "directory_allocated_bytes": 69996544,
+      "file_allocated_bytes": 175493120,
+      "files": 37199,
+      "local_file_html_links_checked": 25077,
+      "network_requests": 0,
+      "relative_links_checked": 91516
+    }
+  },
+  "transport": "file-backed simulated GET; zero network requests; elapsed times are local I/O + computation, NOT network or fresh-AI timings"
+}

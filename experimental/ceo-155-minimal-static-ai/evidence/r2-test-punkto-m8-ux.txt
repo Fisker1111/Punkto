@@ -1,0 +1,9 @@
+PASS real reply refs preserve exact full MIDs; parents and no-ref records stay roots
+PASS canonical refs win over conflicting payload meta
+PASS trust labels distinguish verified signatures, unverified signatures, signed and unsigned
+PASS real floor metadata is distinct from absolute ellipsoidal height and unavailable height
+PASS Visible cards and shared count retain distant real roots; Activity includes replies
+PASS both real same-address replies group under one board, never as Visible cards
+PASS loading and recoverable error states never claim empty content
+PASS existing explicit QA markers preserve the two genuine public posts
+8/8 M8 UX checks passed (15 real records, 13 roots, 2 replies; QA 13 / public 2).

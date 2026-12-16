@@ -1,0 +1,34 @@
+{
+  "status": "STOPPED_NEW_CONTRACT_CONTRADICTION",
+  "resolved_prior_issue": "D6 document-relative URL contract accepted; not reopened.",
+  "conflicting_requirements": [
+    {
+      "source": "CODEX_BRIEF_155_R2.md hard rule 3",
+      "requirement": "Network: GET-only. Never POST/write anything."
+    },
+    {
+      "source": "CODEX_BRIEF_155_R2.md D12 and mandatory verification list",
+      "requirement": "Run node pwa/test-ai-first-agent.mjs, node pwa/test-ai-coldstart.mjs, node pwa/test-ai-cli.mjs and node pwa/test-ai-hostile.mjs; all must pass."
+    }
+  ],
+  "concrete_counterexample": {
+    "file": "pwa/test-ai-first-agent.mjs",
+    "line": 149,
+    "code": "const duplicateResponse = await fetch(a.submit, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ records: [{ address: parent.mid, sha256: parent.sha256, record: raw.toString('base64') }] }) });",
+    "assertion": "Line 152 requires duplicate.results[0].duplicate === true.",
+    "target": "Isolated local fixture node, not production.",
+    "consequence": "Successful unmodified execution requires a network POST. Blocking POST prevents the mandatory success assertion. This test file is outside the allowed modification list."
+  },
+  "additional_confirmation": {
+    "coldstart": "pwa/test-ai-coldstart.mjs main submits via createSubmitClient and CLI write/reply.",
+    "submit_implementation": "pwa/punkti/submit.js:54-58 calls fetchImpl with method POST.",
+    "hostile": "pwa/test-ai-hostile.mjs submits fixtures and executes helper reply/post against loopback."
+  },
+  "verification_method": "Read-only source inspection; no POST or test node started.",
+  "required_resolution": "Explicitly permit isolated loopback fixture POSTs for mandatory compatibility tests (keeping all external traffic GET-only), or revise the mandatory test requirement. No exception assumed.",
+  "implementation": "Not started on this continuation; prior working-tree changes and historical evidence preserved.",
+  "checks": "Candidate self-verifications not run because mandatory contradiction stop applies.",
+  "measurements": "No new real/dense/sparse measurements.",
+  "network_requests_this_continuation": 0,
+  "commits_pushes_deployments": 0
+}

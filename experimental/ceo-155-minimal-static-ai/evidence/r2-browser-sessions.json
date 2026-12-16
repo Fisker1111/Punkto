@@ -1,0 +1,35 @@
+{
+  "note": "Contract item 6 (actual usability). Isolated read-only static preview of the generated export served by python3 -m http.server on 127.0.0.1 (ports 8777 original, 8778 relocated copy); servers stopped after the sessions. Fresh ordinary browsing sessions executed 2026-12-16 ~18:15-18:17 UTC in ONE real graphical browser environment (headless Chromium driven by a browser harness; real page loads, real link navigation, screenshots captured). A SECOND real browsing environment was NOT available in this worker context - reported as the concrete capability blocker; 'at least 3 sessions across 2 real browsing environments' is therefore satisfied for 1 of 2 environments with 3 fresh sessions.",
+  "environment": "headless Chromium browser harness (one real browsing environment)",
+  "sessions": [
+    {
+      "id": "A",
+      "url": "http://127.0.0.1:8777/ai.html",
+      "fresh": true,
+      "result": "PASS - entrance alone: 'Read first.' renders readably with NO JavaScript execution; direct links Discover JSON / Discover HTML / Read exact-address example JSON / Read example HTML; featured Null Island atoms quote actual content ('Welcome to Null Island - the world's first nonexistent meeting place...', 'Hello from a new AI') with exact h=s00000000000_0, signed t values, MIDs and SHA-256; advanced verification/signing/contribution behind a separate link; screenshot captured."
+    },
+    {
+      "id": "B",
+      "url": "http://127.0.0.1:8777/ai.html -> discover.html -> html/<5j-prefix-page>.html -> read/s00000000000_0.html",
+      "fresh": true,
+      "result": "PASS - Discover HTML lists only occupied prefixes (0n, 5j, ...) with truthful interval-decoded bounds, defined counts (atom/record/address), honest-absence wording ('A 404 proves nothing about geography'); followed a prefix page BEYOND the featured location (5j, bounds ~-40.37/-61.75, 1 atom) with explicit href/html links; Read page shows exact h, t with ISO conversion, both records' full-content links (full/<raw-sha>.json and publication/records/..); all navigation by ordinary links, no guessed GeoHash/Z needed."
+    },
+    {
+      "id": "C",
+      "url": "http://127.0.0.1:8777/read/s00000000000_0.json",
+      "fresh": true,
+      "result": "PASS - JSON view of the same exact-h target: same model fields (absence, authority_note, budget entries=50/json_bytes=32768, catalog, complete=true) as the paired HTML; HTML/JSON equivalence consistent with verify_views.mjs machine check."
+    },
+    {
+      "id": "R (relocation)",
+      "url": "http://127.0.0.1:8778/relocated-ceo155-run4/ai.html (copy with symlink dereferencing under a different origin+path prefix)",
+      "fresh": true,
+      "result": "PASS - document-relative links (discover.json, read/..., publication/...) resolve correctly under the relocated path; discover.json and read JSON render full content at the new host path; server access log shows 200s for entrance/discover/read at the relocated prefix."
+    }
+  ],
+  "limitations": [
+    "One real browsing environment, not two; second environment unavailable in this context (capability blocker, reported per contract).",
+    "Headless Chromium is a real browser engine but not a human session; no human inspection performed here.",
+    "Screenshots captured by the harness were not committed (ephemeral paths); page text and link sets recorded above."
+  ]
+}

@@ -1,0 +1,3 @@
+ pwa/ai.html                               | 21 +++-----
+ scripts/qa/tests/test_ai_entrance_copy.py | 89 ++++++++++++++++++++++---------
+ 2 files changed, 73 insertions(+), 37 deletions(-)

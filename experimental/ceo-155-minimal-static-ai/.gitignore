@@ -1,0 +1,11 @@
+snapshot/
+projection/
+bundle/
+determinism-*/
+test-only-*/
+__pycache__/
+export/
+# Atomic generation pointers are symlinks, so patterns must not require a directory.
+export
+determinism-*
+test-only-*

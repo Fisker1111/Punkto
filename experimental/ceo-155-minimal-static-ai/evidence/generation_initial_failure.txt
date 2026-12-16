@@ -1,0 +1,1 @@
+Initial generation failed (exit 1): all 15 records rejected when Node Buffer objects were passed directly to carrier framing. Output directory was not created. Diagnosis: Buffer.slice returns a view; carrier expects Uint8Array slicing semantics. Corrected only the experimental adapter to Uint8Array.from(raw); carrier remains unchanged. Full failure output: generate_stderr.txt.

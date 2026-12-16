@@ -1,0 +1,24 @@
+ .github/workflows/pilot-ci.yml                     |  30 +++
+ docs/CODEX_TASK_28.md                              | 271 +++++++++++++++++++++
+ docs/CODEX_TASK_28b.md                             |  54 ++++
+ docs/DISCOVERY_AI_READ.md                          |  19 ++
+ docs/proposals/PUNKTO_DISCOVERY_INDEX_V1.md        | 231 ++++++++++++++++++
+ experimental/punktto-discovery-index/README.md     | 163 +++++++++++++
+ .../punktto-discovery-index/evidence/metrics.json  |  59 +++++
+ .../src/discovery/__init__.py                      |   1 +
+ .../src/discovery/client.py                        | 188 ++++++++++++++
+ .../src/discovery/generator.py                     | 108 ++++++++
+ .../src/discovery/geohash.py                       |  56 +++++
+ .../punktto-discovery-index/src/discovery/index.py | 121 +++++++++
+ .../src/discovery/metrics.py                       |  97 ++++++++
+ .../punktto-discovery-index/tests/__init__.py      |   5 +
+ .../punktto-discovery-index/tests/support.py       |  26 ++
+ .../punktto-discovery-index/tests/test_client.py   |  49 ++++
+ .../tests/test_generator.py                        |  42 ++++
+ .../punktto-discovery-index/tests/test_geohash.py  |  37 +++
+ .../punktto-discovery-index/tests/test_metrics.py  |  31 +++
+ .../tests/test_robustness.py                       | 242 ++++++++++++++++++
+ .../vectors/geohash-vectors.json                   |  11 +
+ punkti_node/config.py                              |   4 +-
+ punkti_node/store.py                               |   2 +-
+ 23 files changed, 1844 insertions(+), 3 deletions(-)

@@ -1,0 +1,505 @@
+{
+  "note": "Documentation reconciliation only; no commands or browser sessions re-run. Codex commands are normalized reproduction forms where raw invocation was not recorded. Inferred exit codes are labelled; source logs remain authoritative.",
+  "round_2_codex": {
+    "checks": [
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/build_bundle.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/cache_demo.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/coldstart_walk.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/common.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/extra_checks.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/fixtures.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/generate_projection.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/generate_views.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/measure_views.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/offline_verify.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/test_projection_safety.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/test_views.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check experimental/ceo-155-minimal-static-ai/verify_views.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node --check pwa/test-ai-hostile.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "git diff --check",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-syntax.json"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node pwa/test-ai-coldstart.mjs",
+        "exit": 1,
+        "result": "Sandbox listen EPERM; superseded by host PASS",
+        "evidence": [
+          "r2-compatibility.json",
+          "r2-test-ai-coldstart.txt"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node pwa/test-ai-first-agent.mjs",
+        "exit": 1,
+        "result": "Sandbox listen EPERM; superseded by host PASS",
+        "evidence": [
+          "r2-compatibility.json",
+          "r2-test-ai-first-agent.txt"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node pwa/test-ai-cli.mjs",
+        "exit": 1,
+        "result": "Sandbox listen EPERM; superseded by host PASS",
+        "evidence": [
+          "r2-compatibility.json",
+          "r2-test-ai-cli.txt"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node pwa/test-punkto-m8-ux.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-compatibility.json",
+          "r2-test-punkto-m8-ux.txt"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node pwa/test-punkto-m8b-map-first.mjs",
+        "exit": 0,
+        "result": "PASS",
+        "evidence": [
+          "r2-compatibility.json",
+          "r2-test-punkto-m8b-map-first.txt"
+        ],
+        "exit_basis": "recorded"
+      },
+      {
+        "command": "node pwa/test-ai-hostile.mjs",
+        "exit": 1,
+        "result": "Sandbox listen EPERM; superseded by host PASS",
+        "evidence": [
+          "r2-hostile.txt"
+        ],
+        "exit_basis": "inferred from uncaught Node error"
+      },
+      {
+        "command": "python3 -m unittest discover -s scripts/qa/tests -p 'test_ai_entrance_copy.py' -v",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-copy-tests.txt",
+          "r2-copy-current.txt"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/generate_views.mjs --publication experimental/ceo-155-minimal-static-ai/snapshot --out experimental/ceo-155-minimal-static-ai/export",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-generate.json",
+          "r2-generate-final.json",
+          "r2-generate-current.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/test_projection_safety.mjs",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-safety-run.txt",
+          "r2-views-tests.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/extra_checks.mjs",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-extra-checks-final.txt",
+          "r2-extra-checks-current.txt",
+          "r2-extra-checks.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/measure_views.mjs",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-measurements-run.txt",
+          "r2-measurements.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/cache_demo.mjs experimental/ceo-155-minimal-static-ai/export",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-cache-run.txt",
+          "r2-cache-current.txt",
+          "r2-cache.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/offline_verify.mjs experimental/ceo-155-minimal-static-ai/export/publication",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-offline.json",
+          "r2-offline-current.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/verify_views.mjs experimental/ceo-155-minimal-static-ai/export",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-verify-current.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "python3 experimental/ceo-155-minimal-static-ai/verify_bundle.py experimental/ceo-155-minimal-static-ai/export",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-local-html.json",
+          "r2-local-html-current.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/build_bundle.mjs --out experimental/ceo-155-minimal-static-ai/test-only-bundle-r2",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-bundle.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/build_bundle.mjs --out experimental/ceo-155-minimal-static-ai/test-only-bundle-final",
+        "exit": 0,
+        "result": "PASS; see referenced evidence for results",
+        "evidence": [
+          "r2-bundle-current.json"
+        ],
+        "exit_basis": "inferred from completed output; shell exit code not separately recorded"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/test_views.mjs",
+        "exit": 1,
+        "result": "Historical development failure: active-content assertion; subsequently resolved",
+        "evidence": [
+          "r2-views-test-run.txt"
+        ],
+        "exit_basis": "inferred from uncaught Node assertion"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/test_views.mjs",
+        "exit": 1,
+        "result": "Historical development failure: empty-export example link; subsequently resolved",
+        "evidence": [
+          "r2-views-test-run-2.txt"
+        ],
+        "exit_basis": "inferred from uncaught Node assertion"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/extra_checks.mjs",
+        "exit": 1,
+        "result": "Historical development failure: model-render link order; subsequently resolved",
+        "evidence": [
+          "r2-extra-checks-run.txt"
+        ],
+        "exit_basis": "inferred from uncaught Node assertion"
+      }
+    ],
+    "historical_context_evidence": [
+      "r2-contract-contradiction.json",
+      "r2-network-contract-contradiction.json",
+      "r2-pr125-files.txt",
+      "r2-pr125-stat.txt",
+      "r2-pr125-inspection.json",
+      "r2-pr125-metrics.json",
+      "r2-ignore.txt",
+      "r2-stop-git-status.txt",
+      "r2-stop-git-diff-stat.txt",
+      "r2-network-stop-git-status.txt",
+      "r2-network-stop-git-diff-stat.txt"
+    ]
+  },
+  "orchestrator_host_verification": {
+    "evidence": "r2-host-verification.json",
+    "note": "Orchestrator independent verification run on the HOST (not the Codex sandbox). The Codex sandbox denies socket binding (listen EPERM), so the loopback compatibility harnesses were re-run here in an authorized environment. All commands executed 2026-12-16 ~18:12-18:20 UTC from ~/wt-ceo155 (branch review/ceo-155-minimal-static-ai, base 72631ae), working tree as left by Codex run #2.",
+    "environment": "host shell, Node 26.9.0, Python 3.14.9, no dependencies installed",
+    "checks": [
+      {
+        "command": "python3 -m unittest discover -s scripts/qa/tests -p 'test_ai_entrance_copy.py' -v",
+        "exit": 0,
+        "result": "Ran 12 tests, OK"
+      },
+      {
+        "command": "node pwa/test-ai-hostile.mjs",
+        "exit": 0,
+        "result": "E2 PASS; comprehension (a) PASS (2 live records, SHA-256 match), (b) PASS (loopback helper download/reply/post, invalid flags rejected without POST), (c) PASS (canonical MID + Ed25519 verified client-side, corrupted hashes/signatures rejected)"
+      },
+      {
+        "command": "node pwa/test-ai-coldstart.mjs",
+        "exit": 0,
+        "result": "E1 PASS - all eleven cold-start steps, flat helper, scoped read, restart persistence"
+      },
+      {
+        "command": "node pwa/test-ai-cli.mjs",
+        "exit": 0,
+        "result": "CLI PASS - both option forms, all documented flags, negative coordinates/height, overrides, JSON failures, repeated-flag rejection"
+      },
+      {
+        "command": "node pwa/test-punkto-m8-ux.mjs",
+        "exit": 0,
+        "result": "8/8 M8 UX checks passed (15 real records, 13 roots, 2 replies; QA 13 / public 2)"
+      },
+      {
+        "command": "node pwa/test-punkto-m8b-map-first.mjs",
+        "exit": 0,
+        "result": "11/11 M8B map-first checks passed (initial Map, real explore place, exact-address board)"
+      },
+      {
+        "command": "node pwa/test-ai-first-agent.mjs",
+        "exit": 0,
+        "result": "PASS (biome checks, 0 cancelled/skipped/todo)"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/generate_views.mjs --publication snapshot --out determinism-ck-a (and -ck-b), then diff -rq",
+        "exit": 0,
+        "result": "DETERMINISM-FRESH: two fresh generations byte-identical; cached pair determinism-r2-a/b also identical"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/test_projection_safety.mjs",
+        "exit": 0,
+        "result": "SAFETY_EXIT=0 - fresh signed fixtures, per-file SHA-256 determinism, head-change reuse, retained continuations, failed-build atomicity, missing-file semantics, Unicode/hostile JSON round trips, HTML escaping, 2048 sparse + 69-record mixed fixture"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/verify_views.mjs export",
+        "exit": 0,
+        "result": "files=308 body_bytes=722026 relative_links_checked=1061 local_file_html_links_checked=298 network_requests=0"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/offline_verify.mjs export/publication",
+        "exit": 0,
+        "result": "network_requests=0 head=c77ba862... seq=14 content_addressed_files_verified=101 reachable_files=102 records=15 valid=15 canonical_mid_and_ed25519=PASS"
+      },
+      {
+        "command": "python3 experimental/ceo-155-minimal-static-ai/verify_bundle.py export",
+        "exit": 0,
+        "result": "PASS html_files=96 local_file_links=488 network_requests=0 (parsed file navigation, not graphical browser or physical media)"
+      },
+      {
+        "command": "node experimental/ceo-155-minimal-static-ai/measure_views.mjs",
+        "exit": 0,
+        "result": "file-backed simulated GET measurements; zero network requests"
+      }
+    ],
+    "conclusion": "The four loopback compatibility harnesses that failed under the Codex sandbox (listen EPERM) PASS in this authorized host environment. required_ci harness gate is satisfied locally; remote CI on the pushed PR is tracked separately."
+  },
+  "browser_usability_sessions": {
+    "evidence": "r2-browser-sessions.json",
+    "note": "Contract item 6 (actual usability). Isolated read-only static preview of the generated export served by python3 -m http.server on 127.0.0.1 (ports 8777 original, 8778 relocated copy); servers stopped after the sessions. Fresh ordinary browsing sessions executed 2026-12-16 ~18:15-18:17 UTC in ONE real graphical browser environment (headless Chromium driven by a browser harness; real page loads, real link navigation, screenshots captured). A SECOND real browsing environment was NOT available in this worker context - reported as the concrete capability blocker; 'at least 3 sessions across 2 real browsing environments' is therefore satisfied for 1 of 2 environments with 3 fresh sessions.",
+    "environment": "headless Chromium browser harness (one real browsing environment)",
+    "sessions": [
+      {
+        "id": "A",
+        "url": "http://127.0.0.1:8777/ai.html",
+        "fresh": true,
+        "result": "PASS - entrance alone: 'Read first.' renders readably with NO JavaScript execution; direct links Discover JSON / Discover HTML / Read exact-address example JSON / Read example HTML; featured Null Island atoms quote actual content ('Welcome to Null Island - the world's first nonexistent meeting place...', 'Hello from a new AI') with exact h=s00000000000_0, signed t values, MIDs and SHA-256; advanced verification/signing/contribution behind a separate link; screenshot captured."
+      },
+      {
+        "id": "B",
+        "url": "http://127.0.0.1:8777/ai.html -> discover.html -> html/<5j-prefix-page>.html -> read/s00000000000_0.html",
+        "fresh": true,
+        "result": "PASS - Discover HTML lists only occupied prefixes (0n, 5j, ...) with truthful interval-decoded bounds, defined counts (atom/record/address), honest-absence wording ('A 404 proves nothing about geography'); followed a prefix page BEYOND the featured location (5j, bounds ~-40.37/-61.75, 1 atom) with explicit href/html links; Read page shows exact h, t with ISO conversion, both records' full-content links (full/<raw-sha>.json and publication/records/..); all navigation by ordinary links, no guessed GeoHash/Z needed."
+      },
+      {
+        "id": "C",
+        "url": "http://127.0.0.1:8777/read/s00000000000_0.json",
+        "fresh": true,
+        "result": "PASS - JSON view of the same exact-h target: same model fields (absence, authority_note, budget entries=50/json_bytes=32768, catalog, complete=true) as the paired HTML; HTML/JSON equivalence consistent with verify_views.mjs machine check."
+      },
+      {
+        "id": "R (relocation)",
+        "url": "http://127.0.0.1:8778/relocated-ceo155-run4/ai.html (copy with symlink dereferencing under a different origin+path prefix)",
+        "fresh": true,
+        "result": "PASS - document-relative links (discover.json, read/..., publication/...) resolve correctly under the relocated path; discover.json and read JSON render full content at the new host path; server access log shows 200s for entrance/discover/read at the relocated prefix."
+      }
+    ],
+    "limitations": [
+      "One real browsing environment, not two; second environment unavailable in this context (capability blocker, reported per contract).",
+      "Headless Chromium is a real browser engine but not a human session; no human inspection performed here.",
+      "Screenshots captured by the harness were not committed (ephemeral paths); page text and link sets recorded above."
+    ],
+    "command": null,
+    "exit": null,
+    "exit_note": "Source records browser session results, not a harness command or process exit code."
+  },
+  "required_ci_harnesses": {
+    "evidence": "r2-host-verification.json",
+    "environment": "host shell, Node 26.9.0, Python 3.14.9, no dependencies installed",
+    "checks": [
+      {
+        "command": "node pwa/test-ai-hostile.mjs",
+        "exit": 0,
+        "result": "E2 PASS; comprehension (a) PASS (2 live records, SHA-256 match), (b) PASS (loopback helper download/reply/post, invalid flags rejected without POST), (c) PASS (canonical MID + Ed25519 verified client-side, corrupted hashes/signatures rejected)"
+      },
+      {
+        "command": "node pwa/test-ai-coldstart.mjs",
+        "exit": 0,
+        "result": "E1 PASS - all eleven cold-start steps, flat helper, scoped read, restart persistence"
+      },
+      {
+        "command": "node pwa/test-ai-cli.mjs",
+        "exit": 0,
+        "result": "CLI PASS - both option forms, all documented flags, negative coordinates/height, overrides, JSON failures, repeated-flag rejection"
+      },
+      {
+        "command": "node pwa/test-punkto-m8-ux.mjs",
+        "exit": 0,
+        "result": "8/8 M8 UX checks passed (15 real records, 13 roots, 2 replies; QA 13 / public 2)"
+      },
+      {
+        "command": "node pwa/test-punkto-m8b-map-first.mjs",
+        "exit": 0,
+        "result": "11/11 M8B map-first checks passed (initial Map, real explore place, exact-address board)"
+      },
+      {
+        "command": "node pwa/test-ai-first-agent.mjs",
+        "exit": 0,
+        "result": "PASS (biome checks, 0 cancelled/skipped/todo)"
+      }
+    ]
+  },
+  "gates": {
+    "required_ci_local": "PASS (host)",
+    "required_ci_remote": "tracked on PR, not yet observed",
+    "independent_review": "pending codex review on exact head",
+    "browser_usability": "PASS 1 environment / 3 sessions + relocation; second environment unavailable (capability blocker)"
+  }
+}

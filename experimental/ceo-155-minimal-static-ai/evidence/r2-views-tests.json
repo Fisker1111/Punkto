@@ -1,0 +1,142 @@
+{
+  "corrupt_atomicity": "strict generation fails without exposure",
+  "dense": {
+    "build_ms": 9889.189686999998,
+    "counts": {
+      "address_count": 5,
+      "atom_count": 69,
+      "record_count": 69
+    },
+    "files_written": 130,
+    "head": "188e8aa1812f42cb2dc32e3a7b0c28f76ef6be76b6bd5cc7ead17fb763cf2d84",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-eC2b8b/dense-export",
+    "pagination": {
+      "batches": 3,
+      "preview": 1,
+      "records": 65,
+      "unicode_hostile_full_atom_roundtrip": "PASS"
+    },
+    "storage": {
+      "allocated_bytes": 1945600,
+      "body_bytes": 801722,
+      "directory_allocated_bytes": 405504,
+      "file_allocated_bytes": 1540096,
+      "files": 225,
+      "local_file_html_links_checked": 91,
+      "network_requests": 0,
+      "relative_links_checked": 824
+    }
+  },
+  "dense_sign_ms": 4200.226738,
+  "determinism": {
+    "files": 308,
+    "sha256_cmp": "all equal"
+  },
+  "empty": {
+    "build_ms": 6.332884999996168,
+    "counts": {
+      "address_count": 0,
+      "atom_count": 0,
+      "record_count": 0
+    },
+    "files_written": 9,
+    "head": "4fe4c3f32943d612ed14ef14f00ab557d9b728aff744f0500f2a5ff69f11c53c",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-eC2b8b/empty-export",
+    "storage": {
+      "allocated_bytes": 73728,
+      "body_bytes": 23153,
+      "directory_allocated_bytes": 24576,
+      "file_allocated_bytes": 49152,
+      "files": 11,
+      "local_file_html_links_checked": 9,
+      "network_requests": 0,
+      "relative_links_checked": 28
+    }
+  },
+  "entrance_consistency": "byte-identical real record model, links, exact h/t and featured invariants",
+  "fixture_dir": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-eC2b8b",
+  "head_change": {
+    "build_ms": 7439.926059000001,
+    "counts": {
+      "address_count": 5,
+      "atom_count": 70,
+      "record_count": 70
+    },
+    "files_written": 131,
+    "head": "475188373491d5d0515b4f6af02a7580285a5e0355a1c92ab485ea63f5cad68c",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-eC2b8b/dense-export",
+    "reuse": {
+      "added_or_changed_files": 33,
+      "new_files": 245,
+      "old_continuations": "byte-identical and resolve",
+      "old_files": 225,
+      "retained_body_bytes": 1640925,
+      "unchanged_files": 212
+    }
+  },
+  "interruption": "PASS: previous complete view unchanged and resolves",
+  "invalid": {
+    "complete": false,
+    "indexed_record_count": 2,
+    "invalid": [
+      {
+        "claimed_mid": "punkti/0.6:684e7632150f1ee34fcbc5161ae9ce57c11bea5da45f92b53498d8174b40520d",
+        "error": "record 6768b2e1e432a279266e7a8cfa528d72bf857ee03061e9c1b0d331e4bca777ac signature/structure\n+ actual - expected\n\n+ 'INVALID-provenance'\n- 'VALID'\n",
+        "sha256": "6768b2e1e432a279266e7a8cfa528d72bf857ee03061e9c1b0d331e4bca777ac"
+      }
+    ],
+    "source": {
+      "head": "91407ef749c7c7f0e2e6b9eb3fc10b0f59418667bd19e501607180dd8afb43ac",
+      "seq": 1,
+      "v": "punkti/pub/0.6"
+    },
+    "valid_counts": {
+      "address_count": 1,
+      "atom_count": 1,
+      "record_count": 1
+    }
+  },
+  "keys": "fresh throwaway in memory, zeroed after signing; no saved private material",
+  "missing": "referenced missing file => unavailable/incomplete, never empty",
+  "relocation": {
+    "allocated_bytes": 1974272,
+    "body_bytes": 722026,
+    "directory_allocated_bytes": 499712,
+    "file_allocated_bytes": 1474560,
+    "files": 308,
+    "local_file_html_links_checked": 298,
+    "network_requests": 0,
+    "relative_links_checked": 1061
+  },
+  "sparse": {
+    "build_ms": 178801.71476499998,
+    "counts": {
+      "address_count": 2048,
+      "atom_count": 2048,
+      "record_count": 2048
+    },
+    "files_written": 18701,
+    "head": "3d85ca08b123ea8238bea57c82680d4df208097be9ceddde3d1f8e9842b2c1f4",
+    "network_requests": 0,
+    "out": "/home/hermes/wt-ceo155/experimental/ceo-155-minimal-static-ai/test-only-r2-eC2b8b/sparse-export",
+    "storage": {
+      "allocated_bytes": 245489664,
+      "body_bytes": 63083777,
+      "directory_allocated_bytes": 69996544,
+      "file_allocated_bytes": 175493120,
+      "files": 37199,
+      "local_file_html_links_checked": 25077,
+      "network_requests": 0,
+      "relative_links_checked": 91516
+    }
+  },
+  "sparse_sign_ms": 57606.406202,
+  "stale": {
+    "interpretation": "old pinned complete view remains readable; stale relative to newer catalog, not empty",
+    "new_seq": 2,
+    "old_seq": 1
+  }
+}
