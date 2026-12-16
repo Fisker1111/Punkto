@@ -1,0 +1,28 @@
+{
+  "verification": "Offline argument-only probe; original signature and CLI dispatch retained, mirror I/O body replaced with argument capture.",
+  "network_requests": 0,
+  "compilation_environment": "PYTHONPYCACHEPREFIX set to a temporary directory removed after verification",
+  "checks": [
+    {
+      "command": "python3 - <<'PROBE'\nimport ast\nfrom pathlib import Path\nimport sys\n\npath = 'experimental/ceo-155-minimal-static-ai/mirror_snapshot.py'\ntree = ast.parse(Path(path).read_text(), filename=path)\nfunction = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'mirror')\nassert len(function.args.defaults) == 2\n# Preserve the real signature and CLI dispatch; replace all I/O with argument capture.\nfunction.body = ast.parse('captured.append((base, destination))').body\nast.fix_missing_locations(tree)\ncode = compile(tree, path, 'exec')\nfor arguments, expected in [\n    ([], ('https://punkto.xyz/publication', 'experimental/ceo-155-minimal-static-ai/snapshot')),\n    (['https://example.invalid/custom', 'custom-destination'], ('https://example.invalid/custom', 'custom-destination')),\n]:\n    sys.argv = [path, *arguments]\n    captured = []\n    exec(code, {'__name__': '__main__', 'captured': captured})\n    assert captured == [expected], captured\n    print(f'PASS args={arguments!r}: {captured[0]!r}')\nprint('No network requests or snapshot writes: mirror body replaced for argument-only probe.')\nPROBE",
+      "utc_timestamp": "2026-12-16T19:40:13.695017+00:00",
+      "exit_code": 0,
+      "stdout": "PASS args=[]: ('https://punkto.xyz/publication', 'experimental/ceo-155-minimal-static-ai/snapshot')\nPASS args=['https://example.invalid/custom', 'custom-destination']: ('https://example.invalid/custom', 'custom-destination')\nNo network requests or snapshot writes: mirror body replaced for argument-only probe.\n",
+      "stderr": ""
+    },
+    {
+      "command": "python3 -m py_compile experimental/ceo-155-minimal-static-ai/mirror_snapshot.py",
+      "utc_timestamp": "2026-12-16T19:40:17.075347+00:00",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": "git diff --check",
+      "utc_timestamp": "2026-12-16T19:40:18.421034+00:00",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

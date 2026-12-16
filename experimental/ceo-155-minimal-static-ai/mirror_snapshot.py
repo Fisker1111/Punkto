@@ -7,7 +7,8 @@ import sys
 import urllib.request
 
 
-def mirror(base, destination):
+def mirror(base='https://punkto.xyz/publication',
+           destination='experimental/ceo-155-minimal-static-ai/snapshot'):
     out = Path(destination)
     if out.exists() and any(out.iterdir()):
         raise ValueError('destination must be empty; retain old evidence separately')
