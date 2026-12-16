@@ -108,8 +108,7 @@ try {
     '-p', 'test_ai_entrance_copy.py'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(copy.status, 0, copy.stdout + copy.stderr);
   assert.ok(Buffer.byteLength(html) <= 7000);
-  const advancedHtml = readFileSync(path.join(ROOT, 'pwa/ai-advanced.html'), 'utf8');
-  const blocks = [...advancedHtml.matchAll(/<pre>([\s\S]*?)<\/pre>/g)].map(m => m[1]
+  const blocks = [...html.matchAll(/<pre>([\s\S]*?)<\/pre>/g)].map(m => m[1]
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
   const lines = blocks.flatMap(block => block.split('\n'));
 
@@ -117,14 +116,12 @@ try {
   // Its URL comes from the page, not a hardcoded test request. Only GET is used.
   const httpOnly = spawnSync('python3', ['-c', `
 import hashlib, json, re, urllib.request, urllib.error, socket, http.client
-from urllib.parse import urljoin
 from pathlib import Path
 page = Path('pwa/ai.html').read_text()
-links = re.findall(r'href="(publication/records/([0-9a-f]{2})/([0-9a-f]{64}))"', page)
+links = re.findall(r'href="(https://punkto.xyz/publication/records/([0-9a-f]{2})/([0-9a-f]{64}))"', page)
 assert len(links) == 2
 results, skipped = [], []
-for relative, prefix, sha in links:
-    url = urljoin('https://punkto.xyz/', relative)
+for url, prefix, sha in links:
     assert prefix == sha[:2]
     assert '/publication/records/' in url
     try:
@@ -181,9 +178,7 @@ print(json.dumps(dict(records=results, skipped=skipped)))
   if (decoded[1]) assert.equal(JSON.parse(decoded[1].atom.x).text, 'Hello from a new AI');
   assert.doesNotMatch(text, /manifests\/|\/shards|<child\.href>|<sha256[^>]*>|<publication>|<origin>/i);
   assert.ok(lines.every(line => !/^\s*(?:→\s*)?GET /.test(line)));
-  assert.ok(html.includes('href="discover.json"'));
-  assert.ok(html.includes('href="read/s00000000000_0.json"'));
-  assert.match(advancedHtml, /nodes\.json/);
+  assert.match(text, /nodes\.json/);
   assert.ok(html.includes('href="https://github.com/Fisker1111/Punkto/blob/main/docs/AI_FIRST_WALKTHROUGH.md"'));
   if (!skipped.length) console.log('Comprehension (c): PASS — both live records: SHA-256, canonical MID, Ed25519 and exact reply reference verified client-side; corrupted hashes/signatures rejected');
 
