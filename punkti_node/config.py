@@ -125,7 +125,7 @@ def load_config(path=None, environ=None):
             raise ValueError('invalid static peer URL port') from exc
     web = config['web']
     if web['ai_root'] is None:
-        web['ai_root'] = str(Path(config['storage']['data_path']) / 'ai-views' / 'current')
+        web['ai_root'] = str(Path(config['storage']['data_path']).absolute() / 'ai-views' / 'current')
     if not isinstance(web['ai_root'], str) or (web['ai_root'] and not Path(web['ai_root']).is_absolute()):
         raise ValueError('web.ai_root must be an absolute path or empty to disable it')
     pages = web['pages']

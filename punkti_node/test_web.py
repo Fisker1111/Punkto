@@ -151,6 +151,9 @@ class WebTests(unittest.TestCase):
         config.write_text('web: {ai_root: /custom/current}\n')
         self.assertEqual(load_config(config, environ=env)['web']['ai_root'], '/custom/current')
         self.assertEqual(load_config(config, environ={**env, 'PUNKTO_AI_ROOT': ''})['web']['ai_root'], '')
+        legacy = {'PUNKTO_WEB_ENABLED': 'false', 'PUNKTO_DATA_DIR': 'state',
+                  'PUNKTO_PUBLICATION_PATH': data + '/publication'}
+        self.assertEqual(load_config(environ=legacy)['web']['ai_root'], str(Path.cwd() / 'state/ai-views/current'))
 
     def test_ai_snapshot_redirect_live_pointer_and_confinement(self):
         (self.web / 'ai.html').write_text('fallback entrance')
