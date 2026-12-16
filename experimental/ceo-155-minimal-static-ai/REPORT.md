@@ -6,7 +6,9 @@ environment; remote CI on the pushed PR is tracked separately and is not yet
 observed. The earlier Codex sandbox loopback restriction (`listen EPERM 127.0.0.1`)
 is resolved by the host verification in `evidence/r2-host-verification.json`.
 The permitted loopback POST exception is accepted. No external writes were attempted.
-No commits, pushes, PR operations, deployment, DNS or server changes were made.
+During the original implementation run, no commits, pushes, PR operations,
+deployment, DNS or server changes were made. Subsequent orchestrator commits
+and review reconciliation are recorded below.
 
 Base remains `72631ae622902d060bbda4321a8ac1227e2547ca`, branch
 `review/ceo-155-minimal-static-ai`. The real source is the preserved snapshot
@@ -14,13 +16,38 @@ Base remains `72631ae622902d060bbda4321a8ac1227e2547ca`, branch
 15/15 valid records, 15 distinct MIDs, 10 exact addresses. No re-mirror was needed.
 Runtime: Node 26.9.0, Python 3.14.9; no installed dependencies.
 
+## Review outcome (codex review on 6068489)
+
+`codex review --base origin/main` on commit `6068489` raised:
+
+- [P1] the shipped entrance `pwa/ai.html` links to `discover.json`, `discover.html`,
+  `read/*`, `index.json` which are NOT shipped in `pwa/` (the PWA Dockerfile copies
+  only `pwa/`), so deploying the changed entrance would break its primary
+  Discover/Read actions. Recommendation: keep the candidate entrance inside the
+  experimental export until serving integration exists, or ship the resources.
+- [P2] moving `nodes.json` off the entrance makes `scripts/qa/ai_preflight.py::run_checks`
+  report `FAIL: /ai does not document basic bootstrap`; the production/staging probes
+  in `.github/workflows/ai-preflight.yml` would fail.
+
+The orchestrator reverted `pwa/ai.html`, `pwa/test-ai-hostile.mjs` and
+`scripts/qa/tests/test_ai_entrance_copy.py` to main in pushed commit `65e123c`.
+The live `/ai` surface is untouched. The candidate entrance remains the generated
+export's `ai.html`, demonstrated via export preview and the browser sessions
+below; see `CONTRACT_EXAMPLES.md`. The 12-test lockstep copy contract validated
+that candidate shape at `6068489`; the committed copy contract remains main's
+8-test version. Post-revert verification: 8/8 main copy tests OK; hostile harness
+E2 PASS on the untouched entrance. The lockstep copy contract and ai-preflight
+bootstrap probe updates are deferred to the `/ai/*` serving release gate, a
+separate Founder decision. This reconciliation changes no measured results or
+locked design decisions and does not authorize deployment.
+
 ## Implementation and contract coverage
 
 | Work | Result and evidence |
 | --- | --- |
 | W1 / D1–D7 | `generate_views.mjs`: validated model → bounded paired JSON/HTML; real quoted entrance; document-relative aliases and hash-named immutable pages; counts, geohash bounds, chain collapse, exact h/t/x/refs and full original envelopes. `CONTRACT_EXAMPLES.md` contains actual real JSON/HTML. |
 | W2 / D4,D8,D9 | Strict `common.mjs` carrier validation, explicit invalid-variant audit; catalog-only head context (entrance also presents the D6 snapshot context); optional generated_at; staged referenced objects then entrance/catalog and atomic symlink exposure; retained immutable objects and complete old generation directories. Two-head, corruption and interruption evidence in `r2-views-tests.json`. |
-| W3 / D6,D12 | 3,988-byte entrance, Discover and exact Read links, two actual featured h/t values and quoted excerpts; advanced verification/signing/MCP reference remains behind a link. 12 copy tests pass. Hostile harness pins revised without removing crypto, duplicate/write-safety or comprehension assertions; runtime subsequently PASS on the authorized host (`r2-host-verification.json`). |
+| W3 / D6,D12 | 3,988-byte entrance, Discover and exact Read links, two actual featured h/t values and quoted excerpts; advanced verification/signing/MCP reference remains behind a link. 12 copy tests passed as candidate-shape validation at `6068489`; the committed contract is main's 8-test version after `65e123c`. Candidate hostile harness pins were revised without removing crypto, duplicate/write-safety or comprehension assertions; runtime subsequently PASS on the authorized host (`r2-host-verification.json`). |
 | W4 / D10 | Fresh carrier-signed dense, Unicode, hostile, coarse/fine XY, exact Z, empty, missing, stale and 2,048-atom sparse fixtures. File-backed GET measurements and full build/storage results recorded. No fake signatures or structural-only fallback. |
 | W5 | Complete copied export, ordinary Node URL resolution under two hosts/paths and file URLs; parsed local HTML links; offline 15-record crypto/hash/MID validation. `r2-bundle-current.json`, `r2-local-html-current.json`, `r2-offline-current.json`. |
 | W6 | Safety suite verifies exact JSON envelope fidelity, inert escaped HTML, explicit preview/full content, missing-file errors, strict corrupted-record atomicity, and valid MID surviving an invalid raw variant. |
@@ -164,8 +191,11 @@ extrapolation is justified.
 
 ## Copy pin change log (base → candidate)
 
-Every changed pin is listed here; semantic safety checks are retained, relocated,
-or strengthened rather than waived:
+This is the historical candidate-shape validation at `6068489`, not the current
+committed copy contract. The entrance, hostile harness and copy tests were reverted
+to main in `65e123c`; these lockstep changes are deferred to the serving release
+gate. Every candidate pin change is listed here; semantic safety checks were
+retained, relocated, or strengthened rather than waived:
 
 1. H1 `Leave your mark.` → `Read first.`; five section layout → three short
    entrance sections. Writing/verification detail moves behind `ai-advanced.html`.
@@ -256,7 +286,9 @@ The real pinned snapshot was verified offline rather than trusting a validity la
 The proposed release step is to serve this generated export under `/ai/*` via
 the existing deployment workflow, with `/ai/` index and slash handling, after
 independent review, required exact-commit CI and real client acceptance. It was
-**not performed here**. No live `/ai` endpoint availability is claimed.
+**not performed here**. The serving integration must also update the lockstep
+copy contract and the ai-preflight bootstrap probe. No live availability of the
+candidate `/ai/*` export is claimed; the existing live `/ai` surface is untouched.
 
 Local gate: `required_ci` — all six required harnesses (`test-ai-coldstart`,
 `test-ai-cli`, `test-punkto-m8-ux`, `test-punkto-m8b-map-first`,
@@ -265,6 +297,8 @@ environment on 2026-12-16 approximately 18:12–18:20 UTC and ALL PASS (exit 0).
 Transcript: `evidence/r2-host-verification.json`. This resolves the earlier four
 loopback initialization failures; remote CI on the pushed PR is tracked
 separately and is not yet observed.
-Failed gate: `independent_review` — no independently reviewed exact committed
-candidate exists; this instruction explicitly forbids committing. This is a
-reviewable working-tree candidate, not deployment approval or a claimed green CI handoff.
+Historical gate: `independent_review` was pending for the original working-tree
+candidate. The subsequent exact-head review of `6068489` raised P1/P2 and led to
+revert `65e123c`, as recorded above. Review of the future serving integration,
+required exact-commit CI and real client acceptance remain release gates. This
+reconciliation is not deployment approval or a claimed green CI handoff.

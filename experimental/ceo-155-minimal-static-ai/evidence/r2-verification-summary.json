@@ -199,7 +199,7 @@
       {
         "command": "python3 -m unittest discover -s scripts/qa/tests -p 'test_ai_entrance_copy.py' -v",
         "exit": 0,
-        "result": "PASS; see referenced evidence for results",
+        "result": "PASS; see referenced evidence for results; historical 12-test candidate-shape validation at 6068489; committed copy contract restored to main's 8-test version by 65e123c",
         "evidence": [
           "r2-copy-tests.txt",
           "r2-copy-current.txt"
@@ -356,7 +356,7 @@
       {
         "command": "python3 -m unittest discover -s scripts/qa/tests -p 'test_ai_entrance_copy.py' -v",
         "exit": 0,
-        "result": "Ran 12 tests, OK"
+        "result": "Ran 12 tests, OK; historical 12-test candidate-shape validation at 6068489; committed copy contract restored to main's 8-test version by 65e123c"
       },
       {
         "command": "node pwa/test-ai-hostile.mjs",
@@ -499,7 +499,17 @@
   "gates": {
     "required_ci_local": "PASS (host)",
     "required_ci_remote": "tracked on PR, not yet observed",
-    "independent_review": "pending codex review on exact head",
+    "independent_review": "6068489 reviewed: P1/P2 resolved by revert 65e123c; future serving integration still requires review, exact-commit CI and real client acceptance",
     "browser_usability": "PASS 1 environment / 3 sessions + relocation; second environment unavailable (capability blocker)"
+  },
+  "review_outcome": {
+    "reviewed_head": "6068489",
+    "findings": [
+      "P1 entrance links not shipped in pwa/",
+      "P2 preflight bootstrap probe would fail"
+    ],
+    "resolution_commit": "65e123c",
+    "resolution": "live surface reverted to main; candidate entrance retained in export; lockstep contract + preflight deferred to serving release gate",
+    "post_revert_checks": "8/8 main copy tests OK; hostile harness E2 PASS"
   }
 }

@@ -5,6 +5,16 @@ The primary view is now `export/index.json`, format `punkti/discover-read/0.1`.
 unbounded projection baseline. Do not use that generator for this candidate.
 No dependencies, frozen protocol changes, node changes, or deployment are included.
 
+The live `pwa/` surface is untouched on this branch after revert `65e123c`.
+The candidate entrance is the export's generated `ai.html`; see
+`CONTRACT_EXAMPLES.md` and the export-preview browser evidence in `REPORT.md`.
+Review of `6068489` found that its entrance linked to resources not shipped in
+`pwa/` (P1) and would fail the ai-preflight bootstrap probe (P2). The entrance,
+hostile harness and copy contract were therefore restored to main. Historical
+12-test results validate the candidate shape at `6068489`; the committed copy
+contract remains main's 8-test version until the serving release gate.
+Post-revert checks recorded 8/8 main copy tests OK and hostile harness E2 PASS.
+
 ## Reproduce offline
 
 From the repository root, Node 22+ and Python 3 (this run used Node 26.9.0):
@@ -28,6 +38,9 @@ node pwa/test-ai-cli.mjs
 node pwa/test-punkto-m8-ux.mjs
 node pwa/test-punkto-m8b-map-first.mjs
 ```
+
+The copy-test and hostile-harness commands above now check the unchanged main
+entrance; they do not reproduce the historical 12-test candidate contract.
 
 Choose a new bundle destination each time. The safety suite creates fresh signed
 fixtures in gitignored `test-only-*`, proves every-file SHA-256 determinism,
@@ -104,4 +117,6 @@ was performed, and screenshots were not committed.
 
 See `CONTRACT_EXAMPLES.md`, `REPORT.md`, `CACHE_HEADERS.md`, and
 `CONTRIBUTION_LIMITS.md`. Production mounting at `/ai/` and `/ai` slash handling
-are separate release work, not implemented here.
+are separate release work, not implemented here. That serving release gate must
+also include the lockstep copy-contract and ai-preflight bootstrap probe updates;
+production deployment remains a separate Founder decision.
