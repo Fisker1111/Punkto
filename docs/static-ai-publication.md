@@ -1,0 +1,91 @@
+# Publish the static Punkto AI reading view
+
+The Punkto image serves an operator-prepared Discover and Read generation at
+`/ai/`. With a generation present, `/ai` redirects to `/ai/` so every relative
+link works. The image ships the short fallback entrance and the existing
+bootstrap guide. The fallback stays available until a complete view exists.
+
+The view is ordinary HTML, JSON and pinned Punkti publication files. Generate
+it before publication, then serve the same directory with the bundled file
+server or a separate static host. Reading requires only HTTP GET. The standalone
+host can serve the view with the Punkti node and its database stopped.
+
+## Prepare and verify a release view
+
+Run this from the source checkout using existing Node 22 tooling. Use a
+readable local Punkti publication directory and substitute the reviewed
+64-character SHA-256 head. This example matches the existing image's
+`./data:/data` mount.
+
+```sh
+node experimental/ceo-155-minimal-static-ai/publish.mjs \
+  --publication ./data/publication \
+  --out ./data/ai-views/current \
+  --expect-head <reviewed-head>
+```
+
+The root is read once. The publisher checks the requested head, manifest,
+shards and signed records, then makes the complete link-verified generation
+visible by replacing the `current` symlink atomically. If the live root advances
+after that initial read, this run still publishes the identified older snapshot.
+A missing object, invalid record, failed verification or interrupted generation
+leaves the previous view active. An output lock limits each publication target
+to one publisher. After an abrupt termination, inspect the lock and confirm the
+process is gone before clearing it. Archive the source and kept generations as
+part of the existing operator backup. Power-loss recovery depends on the
+hosting filesystem and those backups.
+
+The combined image looks under its data directory, normally at
+`/data/ai-views/current`. For a different layout, set an absolute path via
+`web.ai_root` in YAML or the overriding `PUNKTO_AI_ROOT` environment variable.
+An empty value disables the mount.
+Keep the parent directory and sibling generation directories visible to the
+static file server. Mounting only the symlink's currently resolved target locks
+the server to one generation. Check the serving user can read the entire view.
+
+## Freshness, retention and rollback
+
+Use one scheduled or deliberate refresh after a source head has become
+available. Compare `/ai/index.json` with the publisher's live
+`/publication/root.json` to detect lag. The generated page shows the source
+head, sequence and generation time. A plain static host reports its pinned
+snapshot and cannot measure whether another server has advanced.
+
+Old immutable page and source-object URLs are carried forward. Keep at least
+the current and previous complete generation directories and their source
+snapshots. To roll back, run the same publisher against the previous source and
+head into the **current** output path. This preserves issued continuations
+from both versions. Directly repointing the active symlink can strand clients
+holding links first published by a newer build.
+
+Old generation directories can be archived once no operator uses them, but the
+active view's carried-forward object tree still grows. Budget at least 1 GB of
+working space for a 2,048-address pilot, measure each run, and begin with one
+deliberate refresh per day or less. This is a conservative starting point for
+this experiment. Earlier sparse fixture generation wrote 37,199 files, 63.1 MB
+of bodies and 245.5 MB allocated in 281.8 seconds. The existing generator
+revalidates every signed record on each run. Reuse preserves URLs and limits
+changed bytes. It does not avoid validation or rendering. Keep the immutable
+objects required by the agreed retention window. Schedule any fresh object
+tree only after that window has expired. This version has no automatic pruning.
+
+Keep mutable entrances, catalogs, aliases and publication roots revalidated.
+Use an initial one-day immutable TTL only for byte-addressed successful
+responses after confirming retention. Full-atom JSON names use the binary
+record digest and should revalidate. [Route-specific caching proposal](../experimental/ceo-155-minimal-static-ai/CACHE_HEADERS.md)
+
+## Serve the review fixture locally
+
+From the repository root, create a working directory containing a view from the
+captured 15-record publication and run the release smoke test.
+
+```sh
+node experimental/ceo-155-minimal-static-ai/test_release.mjs ./test-only-ai-review
+python3 -m http.server 8765 --bind 127.0.0.1 --directory ./test-only-ai-review
+```
+
+Open `http://127.0.0.1:8765/ai`. Use a new directory each time. The smoke check
+exercises the portable root at a relocated URL, an exact-address read, full
+JSON and signed bytes, a failed publication, and a synthetic continuation
+through rollback. The downloadable CI fixture contains only the captured real
+publication under `ai/`. Serve its extracted parent using the same command.

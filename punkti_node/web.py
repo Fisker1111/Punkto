@@ -19,10 +19,12 @@ class StaticWeb:
             '.map': 'application/json', '.txt': 'text/plain', '.wasm': 'application/wasm',
             '.woff': 'font/woff', '.woff2': 'font/woff2', '.jpg': 'image/jpeg'}
 
-    def __init__(self, root=None, spa_fallback=False, mounts=None, pages=None):
+    def __init__(self, root=None, spa_fallback=False, mounts=None, pages=None, *, ai_root=None):
         self.root = Path(root).resolve() if root else None
         self.spa_fallback = spa_fallback
         self.pages = dict(pages or {})
+        # Keep the current pointer unresolved until each static request.
+        self.ai_root = Path(ai_root) if root and ai_root else None
         self.mounts = []
         for prefix, directory in (mounts or {}).items():
             if not isinstance(prefix, str) or not prefix.startswith('/') or (prefix != '/' and prefix.endswith('/')):
@@ -65,7 +67,7 @@ class StaticWeb:
             return None
         return target
 
-    def _serve_path(self, handler, root, decoded, spa_fallback=False, page_alias=False, cacheable_lib=False):
+    def _serve_path(self, handler, root, decoded, spa_fallback=False, page_alias=False, cacheable_lib=False, *, ai_view=False):
         target = self._resolve(root, decoded)
         if target is None:
             handler.send_error(404)
@@ -80,8 +82,10 @@ class StaticWeb:
         raw = target.read_bytes()
         compressible = page_alias or target.suffix in GZIP_SUFFIXES
         encoded = compressible and len(raw) >= GZIP_MIN_BYTES and self._accepts_gzip(handler)
-        body = self._gzipped(target, raw) if encoded else raw
-        if page_alias or (target.suffix in ('.html', '.js', '.mjs', '.json') and not cacheable_lib):
+        body = raw
+        if encoded:
+            body = gzip.compress(raw, compresslevel=6, mtime=0) if ai_view else self._gzipped(target, raw)
+        if ai_view or page_alias or (target.suffix in ('.html', '.js', '.mjs', '.json') and not cacheable_lib):
             cache_control = NO_STORE
         elif cacheable_lib:
             cache_control = LIB_CACHE_CONTROL
@@ -101,12 +105,29 @@ class StaticWeb:
             handler.wfile.write(body)
         return True
 
+    @staticmethod
+    def _redirect(handler, location):
+        handler.send_response(307)
+        handler.send_header('Location', location)
+        handler.send_header('Cache-Control', NO_STORE)
+        handler.send_header('Content-Length', '0')
+        handler.end_headers()
+        return True
+
     def serve(self, handler, path):
         if handler.command not in ('GET', 'HEAD'):
             return False
         decoded = unquote(path)
         if decoded == '/api' or decoded.startswith('/api/'):
             return False
+        if self.ai_root and (path == '/ai' or path.startswith('/ai/')):
+            root = self.ai_root.resolve()
+            if (root / 'index.html').is_file() and (root / 'index.json').is_file():
+                if path == '/ai':
+                    return self._redirect(handler, '/ai/')
+                return self._serve_path(handler, root, decoded[len('/ai'):], ai_view=True)
+        if path == '/ai/' and self.root and '/ai' in self.pages:
+            return self._redirect(handler, '/ai')
         for prefix, root in self.mounts:
             if decoded == prefix or decoded.startswith(prefix + '/'):
                 relative = decoded[len(prefix):] or '/'

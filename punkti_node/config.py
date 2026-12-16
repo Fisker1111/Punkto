@@ -11,7 +11,7 @@ from .mesh import MAX_HTTP, peer_url
 from .spatial import Subscription
 
 DEFAULTS = {
-    'web': {'enabled': True, 'root': '/srv/pwa', 'spa_fallback': False, 'pages': {'/ai': 'ai.html'}},
+    'web': {'enabled': True, 'root': '/srv/pwa', 'spa_fallback': False, 'pages': {'/ai': 'ai.html'}, 'ai_root': None},
     'bootstrap': {'nodes': []},
     'replication': {'static_peers': []},
     'publication': {'enabled': True, 'path': None, 'packs': False, 'serve_prefix': '/publication'},
@@ -41,6 +41,7 @@ ENV = {
     'PUNKTO_BOOTSTRAP_NODES': ('bootstrap', 'nodes', json.loads),
     'PUNKTO_WEB_ENABLED': ('web', 'enabled', lambda s: s.lower() not in ('0', 'false', 'no', 'off')),
     'PUNKTO_WEB_ROOT': ('web', 'root', str),
+    'PUNKTO_AI_ROOT': ('web', 'ai_root', str),
     'PUNKTO_HOST': ('network', 'listen_host', str),
     'PUNKTO_PORT': ('network', 'listen_port', int),
     'PUNKTO_NODE_NAME': ('node', 'name', str),
@@ -123,6 +124,10 @@ def load_config(path=None, environ=None):
         except ValueError as exc:
             raise ValueError('invalid static peer URL port') from exc
     web = config['web']
+    if web['ai_root'] is None:
+        web['ai_root'] = str(Path(config['storage']['data_path']) / 'ai-views' / 'current')
+    if not isinstance(web['ai_root'], str) or (web['ai_root'] and not Path(web['ai_root']).is_absolute()):
+        raise ValueError('web.ai_root must be an absolute path or empty to disable it')
     pages = web['pages']
     if not isinstance(pages, dict):
         raise ValueError('web.pages must be a mapping')

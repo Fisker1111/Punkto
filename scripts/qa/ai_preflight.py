@@ -10,7 +10,7 @@ import json
 import re
 import sys
 import urllib.request
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 HASH = re.compile(r"^[a-f0-9]{64}$")
 GEO = set("0123456789bcdefghjkmnpqrstuvwxyz")
@@ -93,13 +93,47 @@ def validate_publication(fetch, node):
     return result
 
 
-def run_checks(fetch, ai_url, bootstrap_url, min_nodes=2, require_index=True):
+def validate_static_view(fetch, ai_url, entrance):
+    """Validate the served view against its own pinned root, not a moving live head."""
+    parsed = urlparse(ai_url)
+    directory = parsed.path if parsed.path.endswith('.html') else parsed.path.rstrip('/') + '/'
+    base = parsed._replace(path=directory, params='', query='', fragment='').geturl()
+    if any(f'href="{name}"' not in entrance for name in ('discover.json', 'discover.html', 'index.json')):
+        raise ValueError("static entrance is missing Discover or catalog links")
+    catalog = read_json(fetch, urljoin(base, 'index.json'))
+    discover = read_json(fetch, urljoin(base, 'discover.json'))
+    if (catalog.get('v') != 'punkti/discover-read/0.1' or catalog.get('complete') is not True
+            or discover.get('v') != catalog['v'] or discover.get('kind') != 'Discover'):
+        raise ValueError("invalid static Discover catalog")
+    if b'<h1>Discover ' not in fetch(urljoin(base, 'discover.html')):
+        raise ValueError("static Discover HTML is missing")
+    publication = validate_publication(fetch, {'id': 'static-view', 'base': base,
+                                                'publication': urljoin(base, 'publication')})
+    source = catalog.get('source')
+    if not isinstance(source, dict) or any(source.get(key) != publication[key] for key in ('head', 'seq', 'record_count')):
+        raise ValueError("static catalog does not match its pinned publication")
+    example = re.search(r'href="(read/([0-9bcdefghjkmnpqrstuvwxyz]{4,12}_-?[0-9]+(?:[.][0-9]+)?)[.]json)"', entrance)
+    if publication['record_count'] > 0:
+        if not example:
+            raise ValueError("static entrance is missing its exact-address example")
+        page = read_json(fetch, urljoin(base, example[1]))
+        if page.get('kind') != 'Read' or page.get('h') != example[2]:
+            raise ValueError("static Read does not match the advertised exact address")
+    return {**publication, 'freshness': 'pinned_snapshot', 'generated_at': catalog.get('generated_at')}
+
+
+def run_checks(fetch, ai_url, bootstrap_url, min_nodes=2, require_index=True, require_static_view=False):
     report = {"test": "punkti-ai-readonly-preflight-v0.6",
               "read_only": True, "is_end_to_end_proof": False,
               "checks": {}, "nodes": []}
     try:
         ai = fetch(ai_url).decode("utf-8")
-        if "Punkto" not in ai or "nodes.json" not in ai:
+        static_view = 'id="discover-read"' in ai
+        if static_view:
+            report["static_view"] = validate_static_view(fetch, ai_url, ai)
+        elif require_static_view:
+            raise ValueError("/ai does not serve a prepared static view")
+        elif "Punkto" not in ai or "nodes.json" not in ai:
             raise ValueError("/ai does not document basic bootstrap")
         if any(p in ai for p in (
             "write an unanchored atom",
@@ -131,7 +165,7 @@ def run_checks(fetch, ai_url, bootstrap_url, min_nodes=2, require_index=True):
         and all(node["status"] == "PASS" for node in report["nodes"])
     )
     report["limits"] = (
-        "This only checks /ai, bootstrap, root/manifest SHA256, and index-head coherence. "
+        "Checks /ai, bootstrap, root/manifest SHA256, index-head coherence and advertised static views. "
         "It does not validate signed R, submit, multi-node replication, or persistence."
     )
     return report
@@ -143,10 +177,12 @@ def main():
     parser.add_argument("--nodes-url", default="https://punkto.xyz/nodes.json")
     parser.add_argument("--min-nodes", type=int, default=2)
     parser.add_argument("--no-require-discovery", action="store_true")
+    parser.add_argument("--require-static-view", action="store_true")
     parser.add_argument("--timeout", type=int, default=8)
     args = parser.parse_args()
     result = run_checks(lambda url: get_http(url, args.timeout), args.ai_url,
-                        args.nodes_url, args.min_nodes, not args.no_require_discovery)
+                        args.nodes_url, args.min_nodes, not args.no_require_discovery,
+                        require_static_view=args.require_static_view)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["pass"] else 1
 

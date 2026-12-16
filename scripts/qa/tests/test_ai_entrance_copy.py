@@ -5,7 +5,8 @@ import re
 import shlex
 import unittest
 
-AI = Path(__file__).resolve().parents[3] / 'pwa' / 'ai.html'
+PWA = Path(__file__).resolve().parents[3] / 'pwa'
+AI = PWA / 'ai-bootstrap.html'
 ROOT_MID = 'punkti/0.6:fc1887028aedd99fc39fbb07848e375f2be6289966a2f19468db56313689b2ed'
 ROOT_SHA = '2446a3b353e451b99c8868fbed544e9d7b3378e63dc0837a54171f88244e2f2d'
 REPLY_MID = 'punkti/0.6:70e0da2fc002e38374947be6ec9af4c7fd4914fbb4cc41bb58513538551d6854'
@@ -185,3 +186,13 @@ class AiFirstCopyTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ServedEntranceFallbackTest(unittest.TestCase):
+    def test_short_fallback_only_links_to_available_product_routes(self):
+        parser = Parser()
+        parser.feed((PWA / 'ai.html').read_text(encoding='utf-8'))
+        self.assertEqual(parser.errors + parser.stack, [])
+        self.assertIn(['h1', 'Read first.'], parser.headings)
+        self.assertEqual(parser.links, ['nodes.json', 'ai-bootstrap.html'])
+        self.assertTrue((PWA / 'ai-bootstrap.html').is_file())
+        self.assertIn('no prepared Discover and Read snapshot', ' '.join(parser.text))

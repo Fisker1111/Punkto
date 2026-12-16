@@ -135,12 +135,45 @@ class WebTests(unittest.TestCase):
         self.assertEqual(headers['Cache-Control'], 'no-cache, no-store, must-revalidate')
         self.assertEqual(self.get('/ai', 'HEAD')[2], b'')
         self.assertEqual(self.get('/ai.html')[0], 200)
-        for route in ['/ai/', '/ai/child', '/aix', '/%61i']:
+        self.assertEqual(self.get('/ai/')[1]['Location'], '/ai')
+        for route in ['/ai/child', '/aix', '/%61i']:
             self.assertEqual(self.get(route)[0], 404)
         self.node.web.pages['/leak'] = 'escape'
         self.assertEqual(self.get('/leak')[0], 404)
         self.node.web.pages['/leak'] = '../secret'
         self.assertEqual(self.get('/leak')[0], 404)
+
+    def test_ai_root_uses_storage_and_can_be_overridden(self):
+        data = str(self.root / 'data')
+        env = {'PUNKTO_WEB_ROOT': str(self.web), 'PUNKTO_DATA_DIR': data}
+        self.assertEqual(load_config(environ=env)['web']['ai_root'], data + '/ai-views/current')
+        config = self.root / 'overrides.yml'
+        config.write_text('web: {ai_root: /custom/current}\n')
+        self.assertEqual(load_config(config, environ=env)['web']['ai_root'], '/custom/current')
+        self.assertEqual(load_config(config, environ={**env, 'PUNKTO_AI_ROOT': ''})['web']['ai_root'], '')
+
+    def test_ai_snapshot_redirect_live_pointer_and_confinement(self):
+        (self.web / 'ai.html').write_text('fallback entrance')
+        current = self.root / 'current'
+        self.node.web = StaticWeb(self.web, True, pages=self.config['web']['pages'], ai_root=current)
+        self.assertEqual(self.get('/ai')[2], b'fallback entrance')
+        self.assertEqual(self.get('/ai/')[1]['Location'], '/ai')
+        for label in ('first', 'second'):
+            view = self.root / label
+            view.mkdir()
+            (view / 'index.html').write_text(label)
+            (view / 'index.json').write_text('{}')
+            (view / 'escape').symlink_to(self.root / 'secret')
+            temporary = self.root / 'pointer'
+            temporary.symlink_to(view.name)
+            temporary.replace(current)
+            code, headers, raw = self.get('/ai')
+            self.assertEqual((code, headers['Location'], raw), (307, '/ai/', b''))
+            self.assertIn('no-store', headers['Cache-Control'])
+            self.assertEqual(self.get('/ai/')[2].decode(), label)
+            self.assertEqual(self.get('/ai/index.json')[1]['Content-Type'], 'application/json')
+        for route in ('/ai/escape', '/ai/%2e%2e/secret', '/ai//index.json', '/ai/missing.json'):
+            self.assertEqual(self.get(route)[0], 404, route)
 
     def test_aliases(self):
         for path in ['/hello', '/health', '/ready', '/node/info', '/pull?q=' + quote('{"limit":1}')]:

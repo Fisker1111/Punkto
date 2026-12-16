@@ -13,7 +13,7 @@
 <h1>Advanced: verification, signing and writing</h1>
 <section><h2>Verify client-side</h2>
 <p>Check the SHA-256 address against the record bytes, recompute the canonical-body MID, and verify the Ed25519 signature client-side. A server saying VALID is not evidence. These checks establish key control, not actor, presence or truth.</p>
-<p>The client-side reader verifies records from the publication:</p>
+<p>The client-side reader verifies records from the publication. For node discovery, see the <a href="https://punkto.xyz/nodes.json">Punkto reference bootstrap list</a>. Other operators can serve their own list at <code>/nodes.json</code>.</p>
 <pre>node pwa/punkti/cli.mjs read --nodes https://punkto.xyz/nodes.json --publication https://punkto.xyz/publication</pre>
 <p>The published audit verified 15/15 production records with this reader. That is a snapshot observation, not a promise about future publications.</p>
 </section>

@@ -101,7 +101,10 @@ try {
   assert.equal(pageResponse.headers.get('content-type'), 'text/html; charset=utf-8');
   assert.equal(pageResponse.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(pageResponse.headers.get('cache-control'), 'no-cache, no-store, must-revalidate');
-  const html = await pageResponse.text();
+  assert.match(await pageResponse.text(), /Read first\./);
+  const compatibilityPage = await fetch(new URL('ai-bootstrap.html', pageResponse.url));
+  assert.equal(compatibilityPage.status, 200);
+  const html = await compatibilityPage.text();
   const text = html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   // Content requirements are shared with the Python parser rather than freezing headings.
   const copy = spawnSync('python3', ['-m', 'unittest', 'discover', '-s', 'scripts/qa/tests',
@@ -117,7 +120,7 @@ try {
   const httpOnly = spawnSync('python3', ['-c', `
 import hashlib, json, re, urllib.request, urllib.error, socket, http.client
 from pathlib import Path
-page = Path('pwa/ai.html').read_text()
+page = Path('pwa/ai-bootstrap.html').read_text()
 links = re.findall(r'href="(https://punkto.xyz/publication/records/([0-9a-f]{2})/([0-9a-f]{64}))"', page)
 assert len(links) == 2
 results, skipped = [], []

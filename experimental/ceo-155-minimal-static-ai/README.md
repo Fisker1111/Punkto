@@ -3,17 +3,12 @@
 The primary view is now `export/index.json`, format `punkti/discover-read/0.1`.
 `generate_projection.mjs` and the historical evidence remain only as the superseded
 unbounded projection baseline. Do not use that generator for this candidate.
-No dependencies, frozen protocol changes, node changes, or deployment are included.
-
-The live `pwa/` surface is untouched on this branch after revert `65e123c`.
-The candidate entrance is the export's generated `ai.html`; see
-`CONTRACT_EXAMPLES.md` and the export-preview browser evidence in `REPORT.md`.
-Review of `6068489` found that its entrance linked to resources not shipped in
-`pwa/` (P1) and would fail the ai-preflight bootstrap probe (P2). The entrance,
-hostile harness and copy contract were therefore restored to main. Historical
-12-test results validate the candidate shape at `6068489`; the committed copy
-contract remains main's 8-test version until the serving release gate.
-Post-revert checks recorded 8/8 main copy tests OK and hostile harness E2 PASS.
+The product image can serve a verified generation at `/ai/`. The existing
+generator still supplies its files. The operator-side publisher pins and
+verifies the input before publishing its pointer. The [serving and publication
+runbook](../../docs/static-ai-publication.md) describes the product mount,
+portable fixture, refresh policy and rollback. Historical round-2 evidence in
+`REPORT.md` and `evidence/` describes the earlier export-only candidate.
 
 ## Reproduce offline
 
@@ -72,8 +67,7 @@ node pwa/test-punkto-m8-ux.mjs
 node pwa/test-punkto-m8b-map-first.mjs
 ```
 
-The copy-test and hostile-harness commands check the unchanged main entrance;
-they do not reproduce the historical 12-test candidate contract.
+The copy and hostile harnesses check the product fallback and preserved bootstrap guide. The release smoke also checks the generated reading view.
 
 Compatibility tests are authorized to POST only to their isolated loopback
 fixtures; candidate mirror/generator/walker tooling stays GET-only. The sandbox
@@ -94,7 +88,7 @@ Copy with symlink dereferencing (`build_bundle.mjs` does this) to create a porta
 ordinary directory. Do not copy just the symlink. No retention garbage collector
 is implemented; retention has a measured storage cost.
 
-- Convenient mutable links: `ai.html`, `index.json`, `discover.json/.html`,
+- Convenient mutable links: `index.html`, `ai.html`, `index.json`, `discover.json/.html`,
   `discover/<prefix>.json/.html`, `read/<exact-h>.json/.html` (and `.p2` etc).
 - Immutable JSON: `pages/<SHA256-of-JSON-bytes>.json`.
 - Immutable HTML: `html/<SHA256-of-HTML-bytes>.html`.
@@ -140,7 +134,6 @@ the second environment is unavailable (capability blocker). No human session
 was performed, and screenshots were not committed.
 
 See `CONTRACT_EXAMPLES.md`, `REPORT.md`, `CACHE_HEADERS.md`, and
-`CONTRIBUTION_LIMITS.md`. Production mounting at `/ai/` and `/ai` slash handling
-are separate release work, not implemented here. That serving release gate must
-also include the lockstep copy-contract and ai-preflight bootstrap probe updates;
-production deployment remains a separate Founder decision.
+`CONTRIBUTION_LIMITS.md`. The product mount and updated preflight are covered by the release candidate.
+Ordinary-AI acceptance across a second browsing environment and production
+deployment remain separate gates.

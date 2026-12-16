@@ -228,6 +228,13 @@ are accepted only by a global subscription. Unknown L4 payloads remain opaque an
 are preserved byte-for-byte. Unverified candidates retain the reference's bound
 of 128 entries; the valid log is append-only and needs operator capacity planning.
 
+### Static Discover and Read on the AI entrance
+
+Prepare a pinned static generation from the local publication before serving it.
+The combined Punkto image checks its data volume for the prepared view.
+See [static AI publication](static-ai-publication.md) for generation, verification
+and standalone serving.
+
 ## Operations and persistence
 
 `GET /health` is liveness: HTTP 200 with service/version while the server responds.

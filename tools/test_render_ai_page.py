@@ -34,6 +34,14 @@ class RenderAiPageTest(unittest.TestCase):
             self.assertNotIn(PRODUCTION.encode(), rendered)
             self.assertEqual(rendered.count(TARGET.encode()), original.count(PRODUCTION))
 
+    def test_default_renders_the_shipped_bootstrap_guide(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output.html"
+            result = self.run_renderer("--origin", TARGET, "--output", str(output))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            expected = (ROOT / "pwa" / "ai-bootstrap.html").read_bytes()
+            self.assertEqual(output.read_bytes(), expected.replace(PRODUCTION.encode(), TARGET.encode()))
+
     def test_rejects_invalid_origins(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "source.html"
