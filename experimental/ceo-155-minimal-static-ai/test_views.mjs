@@ -12,6 +12,20 @@ const start=performance.now(),encoded=await mint(atoms);evidence.dense_sign_ms=p
 await publication(path.join(dir,'dense'),encoded);
 evidence.dense=await generate(path.join(dir,'dense'),path.join(dir,'dense-export'));
 evidence.dense.storage=await verify(path.join(dir,'dense-export'));
+const denseRoot = json(await readFile(path.join(dir, 'dense-export/discover.json')));
+const europeanCell = denseRoot.entries.find(entry => entry.prefix === 'u3');
+assert.equal(europeanCell.counts.address_count, 4);
+assert.equal(europeanCell.reads, undefined);
+const europeanPage = json(await readFile(path.join(dir, 'dense-export', europeanCell.href)));
+const coarseCell = europeanPage.entries.find(entry => entry.prefix === 'u3bu');
+assert.ok(coarseCell);
+const coarsePage = json(await readFile(path.join(dir, 'dense-export/discover/u3bu.json')));
+assert.deepEqual(coarsePage.entries.filter(entry => entry.h).map(entry => entry.h), ['u3bu_0', 'u3bu_23']);
+const equatorialCell = denseRoot.entries.find(entry => entry.prefix === 's0');
+assert.equal(equatorialCell.counts.record_count, 65);
+assert.deepEqual(equatorialCell.reads.map(read => read.h), ['s00000000000_0']);
+const firstRead = json(await readFile(path.join(dir, 'dense-export', equatorialCell.reads[0].href)));
+assert.ok(firstRead.next, 'a shortcut into many records must retain Read pagination');
 let file='read/s00000000000_0.json',seen=[],batches=0,preview=0;
 while(file){const p=json(await readFile(path.join(dir,'dense-export',file)));batches++;for(const a of p.entries){seen.push(a.sha256);const full=json(await readFile(path.resolve(dir,'dense-export',path.dirname(file),a.full_content)));assert.deepEqual(full,carrier.decodeRecord(encoded.find(r=>r.sha256===a.sha256).record).atom);if(a.atom)assert.deepEqual(a.atom,full);if(a.preview){preview++;assert.equal(a.preview_bytes,Buffer.byteLength(a.text));}const html=await readFile(path.resolve(dir,'dense-export',path.dirname(file),p.html),'utf8');assert.ok(html.includes('&lt;script&gt;')||!p.entries.some(x=>x.text.includes('<script>')));}file=p.next?path.normalize(path.join(path.dirname(file),p.next)):null;}
 assert.equal(seen.length,65);assert.equal(new Set(seen).size,65);assert.ok(batches>=2);assert.equal(preview,1);evidence.dense.pagination={batches,records:seen.length,preview,unicode_hostile_full_atom_roundtrip:'PASS'};

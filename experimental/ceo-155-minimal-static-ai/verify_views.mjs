@@ -5,7 +5,7 @@ import { assert,sha,json } from './common.mjs';
 export async function inventory(dir){const result={};async function scan(rel=''){for(const name of (await readdir(path.join(dir,rel))).sort()){const file=path.join(rel,name),s=await stat(path.join(dir,file));if(s.isDirectory())await scan(file);else {const raw=await readFile(path.join(dir,file));result[file]={sha256:await sha(raw),bytes:raw.length,allocated:s.blocks*512};}}}await scan();return result;}
 export async function verify(dir){
   const files=await inventory(dir);let hrefs=0,localHtml=0;
-  const urlKeys=new Set(['href','html','next','next_html','full_content','original_R','catalog','broader','entrance','discover','immutable_discover']);
+  const urlKeys=new Set(['href','html','next','next_html','full_content','original_R','catalog','broader','broader_html','entrance','discover','immutable_discover']);
   async function check(relative,href){if(/^(https?:|#)/.test(href))return;assert.ok(!href.startsWith('/'),'document relative only');
     for(const base of ['https://first.invalid/ai/','https://second.invalid/moved/export/','file:///removable-copy/']){const target=new URL(href,new URL(relative,base));assert.ok(target.href.startsWith(base),`${relative}: escapes export ${href}`);const name=decodeURIComponent(target.href.slice(base.length).split('#')[0]);assert.ok(files[name],`${relative}: unavailable/incomplete ${href}`);if(base.startsWith('file:')&&name.endsWith('.html'))localHtml++;}hrefs++;
   }
