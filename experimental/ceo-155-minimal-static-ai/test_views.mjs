@@ -27,9 +27,28 @@ assert.deepEqual(equatorialCell.reads.map(read => read.h), ['s00000000000_0']);
 const firstRead = json(await readFile(path.join(dir, 'dense-export', equatorialCell.reads[0].href)));
 assert.ok(firstRead.next, 'a shortcut into many records must retain Read pagination');
 let file='read/s00000000000_0.json',seen=[],batches=0,preview=0;
-while(file){const p=json(await readFile(path.join(dir,'dense-export',file)));batches++;for(const a of p.entries){seen.push(a.sha256);const full=json(await readFile(path.resolve(dir,'dense-export',path.dirname(file),a.full_content)));assert.deepEqual(full,carrier.decodeRecord(encoded.find(r=>r.sha256===a.sha256).record).atom);if(a.atom)assert.deepEqual(a.atom,full);if(a.preview){preview++;assert.equal(a.preview_bytes,Buffer.byteLength(a.text));}const html=await readFile(path.resolve(dir,'dense-export',path.dirname(file),p.html),'utf8');assert.ok(html.includes('&lt;script&gt;')||!p.entries.some(x=>x.text.includes('<script>')));}file=p.next?path.normalize(path.join(path.dirname(file),p.next)):null;}
+const denseHTMLPages = [];
+while (file) {
+  const folder = path.join(dir, 'dense-export', path.dirname(file));
+  const page = json(await readFile(path.join(dir, 'dense-export', file)));
+  const html = await readFile(path.resolve(folder, page.html), 'utf8');
+  denseHTMLPages.push(html);
+  batches++;
+  for (const entry of page.entries) {
+    seen.push(entry.sha256);
+    const full = json(await readFile(path.resolve(folder, entry.full_content)));
+    assert.deepEqual(full, carrier.decodeRecord(encoded.find(record => record.sha256 === entry.sha256).record).atom);
+    if (entry.atom) assert.deepEqual(entry.atom, full);
+    if (entry.preview) {
+      preview++;
+      assert.equal(entry.preview_bytes, Buffer.byteLength(entry.text));
+    }
+    if (entry.text.includes('<script>')) assert.ok(html.includes('&lt;script&gt;'));
+  }
+  file = page.next ? path.join(path.dirname(file), page.next) : null;
+}
 assert.equal(seen.length,65);assert.equal(new Set(seen).size,65);assert.ok(batches>=2);assert.equal(preview,1);evidence.dense.pagination={batches,records:seen.length,preview,unicode_hostile_full_atom_roundtrip:'PASS'};
-const denseHTML = await readFile(path.join(dir, 'dense-export/read/s00000000000_0.html'), 'utf8');
+const denseHTML = denseHTMLPages.join('');
 assert.ok(denseHTML.includes('&#13;\n\\ud800 \\\\ud800 😀'));
 assert.ok(denseHTML.includes('\\u0000\u0001'));
 assert.ok(!denseHTML.includes('\u0000') && !denseHTML.includes('\uFFFD'));
