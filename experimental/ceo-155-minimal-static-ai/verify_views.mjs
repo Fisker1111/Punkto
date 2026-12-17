@@ -1,10 +1,42 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readFile,readdir,stat } from 'node:fs/promises';
+import { lstat,readFile,readdir,stat } from 'node:fs/promises';
 import { assert,sha,json } from './common.mjs';
-export async function inventory(dir){const result={};async function scan(rel=''){for(const name of (await readdir(path.join(dir,rel))).sort()){const file=path.join(rel,name),s=await stat(path.join(dir,file));if(s.isDirectory())await scan(file);else {const raw=await readFile(path.join(dir,file));result[file]={sha256:await sha(raw),bytes:raw.length,allocated:s.blocks*512};}}}await scan();return result;}
-export async function verify(dir){
+export const retainedTrees = ['pages', 'html', 'full', 'publication'];
+
+export async function inventory(dir, { retainedOnly = false } = {}) {
+  const result = Object.create(null);
+  async function scan(relative = '') {
+    for (const name of (await readdir(path.join(dir, relative))).sort()) {
+      const file = path.join(relative, name);
+      if (retainedOnly && ((!relative && !retainedTrees.includes(name)) || file === path.join('publication', 'root.json'))) continue;
+      const info = await lstat(path.join(dir, file));
+      if (info.isDirectory()) {
+        await scan(file);
+      } else {
+        assert.ok(info.isFile(), `view contains a non-regular file: ${file}`);
+        const raw = await readFile(path.join(dir, file));
+        result[file] = { sha256: await sha(raw), bytes: raw.length, allocated: info.blocks * 512 };
+      }
+    }
+  }
+  await scan();
+  return result;
+}
+
+export async function verify(dir, { retainFrom } = {}) {
   const files=await inventory(dir);let hrefs=0,localHtml=0;
+  let retainedChecked = 0;
+  if (retainFrom) {
+    const previous = await inventory(retainFrom, { retainedOnly: true });
+    const objects = Object.entries(previous);
+    assert.ok(objects.length, 'current view has no retained immutable objects');
+    for (const [file, info] of objects) {
+      assert.ok(files[file], `candidate drops retained immutable object: ${file}`);
+      assert.equal(files[file].sha256, info.sha256, `candidate alters retained immutable object: ${file}`);
+      retainedChecked++;
+    }
+  }
   const urlKeys=new Set(['href','html','next','next_html','full_content','original_R','catalog','broader','broader_html','entrance','discover','immutable_discover']);
   async function check(relative,href){if(/^(https?:|#)/.test(href))return;assert.ok(!href.startsWith('/'),'document relative only');
     for(const base of ['https://first.invalid/ai/','https://second.invalid/moved/export/','file:///removable-copy/']){const target=new URL(href,new URL(relative,base));assert.ok(target.href.startsWith(base),`${relative}: escapes export ${href}`);const name=decodeURIComponent(target.href.slice(base.length).split('#')[0]);assert.ok(files[name],`${relative}: unavailable/incomplete ${href}`);if(base.startsWith('file:')&&name.endsWith('.html'))localHtml++;}hrefs++;
@@ -19,6 +51,6 @@ export async function verify(dir){
   const directories=new Set(['.']);for(const name of Object.keys(files)){let parent=path.dirname(name);while(parent!=='.'){directories.add(parent);parent=path.dirname(parent);}}
   let directoryBytes=0;for(const name of directories)directoryBytes+=(await stat(path.join(dir,name))).blocks*512;
   const fileBytes=Object.values(files).reduce((n,f)=>n+f.allocated,0);
-  return {files:Object.keys(files).length,body_bytes:Object.values(files).reduce((n,f)=>n+f.bytes,0),file_allocated_bytes:fileBytes,directory_allocated_bytes:directoryBytes,allocated_bytes:fileBytes+directoryBytes,relative_links_checked:hrefs,local_file_html_links_checked:localHtml,network_requests:0};
+  return {files:Object.keys(files).length,body_bytes:Object.values(files).reduce((n,f)=>n+f.bytes,0),file_allocated_bytes:fileBytes,directory_allocated_bytes:directoryBytes,allocated_bytes:fileBytes+directoryBytes,relative_links_checked:hrefs,local_file_html_links_checked:localHtml,retained_immutable_files_checked:retainedChecked,network_requests:0};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log(JSON.stringify(await verify(process.argv[2])));
