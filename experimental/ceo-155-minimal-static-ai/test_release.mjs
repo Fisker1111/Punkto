@@ -54,9 +54,40 @@ try {
   assert.match(html, /This pinned snapshot may lag live publication/);
   const links = [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   const discoverURL = new URL(links.find(link => link === 'discover.json'), landing.url);
-  const discoverHTML = await (await get(new URL('discover.html', landing.url), 'text/html')).text();
+  const discoverHTMLURL = new URL(links.find(link => link === 'discover.html'), landing.url);
+  const discoverHTML = await (await get(discoverHTMLURL, 'text/html')).text();
   assert.match(discoverHTML, /Explore cell u3 \(HTML\)/);
   const discover = await (await get(discoverURL, 'application/json')).json();
+  const sparse = discover.entries.find(row => row.prefix === 'ys');
+  assert.equal(sparse.counts.address_count, 1);
+  assert.equal(sparse.reads.length, 1);
+  const [shortcut] = sparse.reads;
+  assert.ok(!html.includes(shortcut.h), 'shortcut must reach a message outside the featured entrance');
+  assert.match(shortcut.href, /^pages\/[a-f0-9]{64}\.json$/);
+  assert.match(shortcut.html, /^html\/[a-f0-9]{64}\.html$/);
+  const shortcutURL = new URL(shortcut.href, discoverURL);
+  const exact = await (await get(shortcutURL, 'application/json')).json();
+  assert.equal(exact.kind, 'Read');
+  assert.equal(exact.h, shortcut.h);
+  const [message] = exact.entries;
+  const fullMessage = await (await get(new URL(message.full_content, shortcutURL), 'application/json')).json();
+  assert.deepEqual(fullMessage, message.atom);
+  const rawMessage = new Uint8Array(await (await get(new URL(message.original_R, shortcutURL))).arrayBuffer());
+  assert.equal(await sha(rawMessage), message.sha256);
+  const readLink = [...discoverHTML.matchAll(/href="([^"]+)">Read ([^<]+) \(HTML\)<\/a>/g)]
+    .find(([, , h]) => h === exact.h);
+  assert.equal(readLink?.[1], shortcut.html);
+  const sparseExplore = discoverHTML.indexOf('Explore cell ys (HTML)');
+  assert.ok(sparseExplore > readLink.index, 'show the direct Read before the broader Explore link');
+  const readHTMLURL = new URL(readLink[1], discoverHTMLURL);
+  const readHTML = await (await get(readHTMLURL, 'text/html')).text();
+  assert.equal(readHTML.split(message.text).length, 2, 'the message is rendered exactly once');
+  assert.ok(readHTML.includes(`t=${message.t}`));
+  assert.match(readHTML, /Full atom JSON \(exact x and refs\)/);
+  assert.match(readHTML, /Original signed record/);
+  const back = readHTML.match(/href="([^"]+)">Back to Earth Discover<\/a>/);
+  assert.equal(new URL(back[1], readHTMLURL).href, discoverHTMLURL.href);
+  assert.equal(await (await get(new URL(back[1], readHTMLURL), 'text/html')).text(), discoverHTML);
   const region = discover.entries.find(row => row.prefix === 'u3');
   assert.ok(region);
   let link = new URL(region.href, discoverURL);
@@ -106,7 +137,8 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
   assert.equal(real.records.length, 15);
   assert.ok(real.files.includes(recordPath(entry.sha256)));
   console.log(JSON.stringify({ records: real.records.length, fixture: out, direct_h: page.h,
-    direct_t: entry.t, head: pinned.head, verification: result.verified, rollback_continuation: 'PASS' }));
+    direct_t: entry.t, sparse_h: exact.h, sparse_t: message.t, navigation_documents: 3,
+    head: pinned.head, verification: result.verified, rollback_continuation: 'PASS' }));
 } finally {
   python.kill();
   await stopped;
