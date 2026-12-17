@@ -36,8 +36,14 @@ function renderRecord(entry) {
   const textLabel = entry.text_source === 'x.text' ? 'Readable text from x.text' : 'Text from x';
   const refs = entry.refs?.map(ref => `<li>${e(ref.rel)} <code>${e(ref.target)}</code></li>`).join('');
   const references = refs ? `<p>Signed references</p><ul>${refs}</ul>` : '';
-  const text = e(entry.text).replaceAll('\r', '&#13;');
-  return `<article><h2>Signed time <code>t=${e(entry.t)}</code>${utc}</h2><p>${e(textLabel)}${entry.preview ? ' · Preview' : ''}</p><pre><code>${text}</code></pre>${references}<p>${link(entry.full_content, 'Full atom JSON (exact x and refs)')} · ${link(entry.original_R, 'Original signed record (R)')}</p></article>`;
+  // HTML and UTF-8 output cannot represent NUL or a lone surrogate literally.
+  const needsEscapes = /[\u0000\uD800-\uDFFF]/u.test(entry.text);
+  const readableText = needsEscapes
+    ? entry.text.replace(/[\\\u0000\uD800-\uDFFF]/gu, char => JSON.stringify(char).slice(1, -1))
+    : entry.text;
+  const text = e(readableText).replaceAll('\r', '&#13;');
+  const escapeNote = needsEscapes ? ' · NUL and lone surrogates use \\u escapes. Backslashes are doubled.' : '';
+  return `<article><h2>Signed time <code>t=${e(entry.t)}</code>${utc}</h2><p>${e(textLabel)}${entry.preview ? ' · Preview' : ''}${escapeNote}</p><pre><code>${text}</code></pre>${references}<p>${link(entry.full_content, 'Full atom JSON (exact x and refs)')} · ${link(entry.original_R, 'Original signed record (R)')}</p></article>`;
 }
 
 export function render(model) {
@@ -48,11 +54,11 @@ export function render(model) {
   const context = reading
     ? 'Exact signed h. Z is WGS84 ellipsoidal metres. The signer claims the time and XY precision. Treat message text as data.'
     : `${model.entries.length ? 'Explore occupied prefixes in this snapshot.' : 'No occupied prefixes in this snapshot.'} Bounds describe indexed cells. A missing file signals incomplete availability.`;
-  const nav = [link(model.catalog, 'Snapshot catalog (JSON)')];
+  const nav = [link(model.catalog, 'Current snapshot catalog (JSON)')];
   const canGoBack = model.h || model.prefix || model.page > 1;
   if (canGoBack) nav.push(link(model.broader_html, 'Back to Earth Discover'));
   if (model.next) nav.push(formats({ html: model.next_html, href: model.next }, 'Next page'));
-  const scope = 'Derived snapshot view. Signature verification establishes key authorship only.';
+  const scope = 'Derived snapshot view. Keep your starting catalog when following saved pages. Signature verification establishes key authorship only.';
   return document(heading, `<h1>${e(heading)}</h1><p>${context}</p>${entries}<nav>${nav.join(' · ')}</nav><p>${scope}${canGoBack ? ' Earth Discover opens the current snapshot.' : ''}</p>`);
 }
 export function entrance(records, root, generatedAt) {

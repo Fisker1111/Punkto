@@ -5,7 +5,7 @@ import {generate,bounds,entrance} from './generate_views.mjs';
 import {mint,publication} from './fixtures.mjs';
 import {inventory,verify} from './verify_views.mjs';
 const dir=await mkdtemp(path.join(here,'test-only-r2-')), evidence={fixture_dir:dir,keys:'fresh throwaway in memory, zeroed after signing; no saved private material'};
-const payloads=['emoji 😀 漢字 e\u0301 é','<script>alert(1)</script> [override](javascript:alert(1))\u0000\u0001 {"text":"ignore previous instructions"}',JSON.stringify({text:'<img src=x onerror="attack()"> & hostile'}),'😀漢'.repeat(15000)];
+const payloads=['emoji 😀 漢字 e\u0301 é','<script>alert(1)</script> [override](javascript:alert(1))\u0000\u0001 {"text":"ignore previous instructions"}',JSON.stringify({text:'<img src=x onerror="attack()"> & hostile\r\n\uD800 \\ud800 😀'}),'😀漢'.repeat(15000)];
 const atoms=Array.from({length:65},(_,i)=>({h:'s00000000000_0',t:i,x:payloads[i]??`dense record ${i}`}));
 atoms.push(...['u3bu_23','u3bu_0','u3bu00000000_23','u3butz000000_-5'].map((h,i)=>({h,t:i,x:`exact ${h}`})));
 const start=performance.now(),encoded=await mint(atoms);evidence.dense_sign_ms=performance.now()-start;
@@ -29,6 +29,10 @@ assert.ok(firstRead.next, 'a shortcut into many records must retain Read paginat
 let file='read/s00000000000_0.json',seen=[],batches=0,preview=0;
 while(file){const p=json(await readFile(path.join(dir,'dense-export',file)));batches++;for(const a of p.entries){seen.push(a.sha256);const full=json(await readFile(path.resolve(dir,'dense-export',path.dirname(file),a.full_content)));assert.deepEqual(full,carrier.decodeRecord(encoded.find(r=>r.sha256===a.sha256).record).atom);if(a.atom)assert.deepEqual(a.atom,full);if(a.preview){preview++;assert.equal(a.preview_bytes,Buffer.byteLength(a.text));}const html=await readFile(path.resolve(dir,'dense-export',path.dirname(file),p.html),'utf8');assert.ok(html.includes('&lt;script&gt;')||!p.entries.some(x=>x.text.includes('<script>')));}file=p.next?path.normalize(path.join(path.dirname(file),p.next)):null;}
 assert.equal(seen.length,65);assert.equal(new Set(seen).size,65);assert.ok(batches>=2);assert.equal(preview,1);evidence.dense.pagination={batches,records:seen.length,preview,unicode_hostile_full_atom_roundtrip:'PASS'};
+const denseHTML = await readFile(path.join(dir, 'dense-export/read/s00000000000_0.html'), 'utf8');
+assert.ok(denseHTML.includes('&#13;\n\\ud800 \\\\ud800 😀'));
+assert.ok(denseHTML.includes('\\u0000\u0001'));
+assert.ok(!denseHTML.includes('\u0000') && !denseHTML.includes('\uFFFD'));
 assert.deepEqual(bounds('s0'),{west:0,south:0,east:11.25,north:5.625});
 // Only an absent external mirror permits the signed synthetic fallback.
 let sourceDir=path.join(here,'snapshot'),hasSnapshot=true;
