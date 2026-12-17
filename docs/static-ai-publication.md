@@ -56,9 +56,9 @@ When preparing a release away from the serving path, seed the staging layout
 with a complete copy of the active generation, including its carried-forward
 objects. Point staging's `current` symlink at that copy and run the publisher
 against staging's `current` as a replacement. Copy the resolved result into an
-unused sibling directory of the real serving `current` symlink. Keep prepared
-and retained generation directories read-only during cutover. Use the actual
-serving path as `--out` for the final switch:
+unused sibling directory of the real serving `current` symlink. Keep the
+candidate and retained files unchanged during verification and cutover. Use
+the actual serving path as `--out` for the final switch:
 
 ```sh
 node experimental/ceo-155-minimal-static-ai/publish.mjs \
@@ -67,11 +67,12 @@ node experimental/ceo-155-minimal-static-ai/publish.mjs \
   --expect-head <reviewed-head>
 ```
 
-The publisher checks the candidate's catalog, pinned publication and links,
-compares it with the currently served immutable object set, and only then
-switches the pointer. If the served view advanced since staging was seeded,
-prepare again from the new active generation. Route all serving path changes
-through the publisher so its lock and retention check apply.
+The publisher requires both serving indexes. It checks the candidate's catalog,
+pinned publication and links, compares it with the currently served immutable
+object set, and only then switches the pointer. If the served view advanced
+since staging was seeded, prepare again from the new active generation. Route
+all serving path changes through the publisher so its lock and retention check
+apply.
 
 ## Freshness, retention and rollback
 

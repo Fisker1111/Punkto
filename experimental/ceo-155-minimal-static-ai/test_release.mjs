@@ -1,5 +1,5 @@
 import { spawn, execFile } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, realpath, rename, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -170,6 +170,13 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
   assert.equal(await (await get(nextURL)).text(), nextBytes);
   await writeFile(altered, original);
 
+  const index = path.join(staged, 'index.html');
+  const savedIndex = path.join(root, 'staged-index.html');
+  await rename(index, savedIndex);
+  await assert.rejects(activate(staged, headTwo, continuityView), /candidate missing required serving index: index.html/);
+  assert.equal(await realpath(continuityView), previous);
+  await rename(savedIndex, index);
+
   const activated = json((await activate(staged, headTwo, continuityView)).stdout);
   assert.equal(activated.verified.retained_immutable_files_checked, Object.keys(retained).length);
   assert.equal(await realpath(continuityView), staged);
@@ -200,7 +207,8 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
     direct_t: entry.t, sparse_h: exact.h, sparse_t: message.t, navigation_documents: 3,
     head: pinned.head, verification: result.verified, rollback_continuation: 'PASS',
     staged_cutover: { first_publication: 'PASS', unseeded_rejected: 'PASS', altered_rejected: 'PASS',
-      byte_identical_http_objects: activated.verified.retained_immutable_files_checked, new_head: newRoot.head } }));
+      missing_index_rejected: 'PASS', byte_identical_http_objects: activated.verified.retained_immutable_files_checked,
+      new_head: newRoot.head } }));
 } finally {
   python.kill();
   await stopped;

@@ -26,6 +26,10 @@ export async function inventory(dir, { retainedOnly = false } = {}) {
 
 export async function verify(dir, { retainFrom } = {}) {
   const files=await inventory(dir);let hrefs=0,localHtml=0;
+  // StaticWeb only mounts a generation when both directory indexes exist.
+  for (const index of ['index.html', 'index.json']) {
+    assert.ok(files[index], `candidate missing required serving index: ${index}`);
+  }
   let retainedChecked = 0;
   if (retainFrom) {
     const previous = await inventory(retainFrom, { retainedOnly: true });
