@@ -25,15 +25,22 @@ node experimental/ceo-155-minimal-static-ai/publish.mjs \
 ```
 
 The root is read once. The publisher checks the requested head, manifest,
-shards and signed records, then makes the complete link-verified generation
-visible by replacing the `current` symlink atomically. If the live root advances
-after that initial read, this run still publishes the identified older snapshot.
-A missing object, invalid record, failed verification or interrupted generation
-leaves the previous view active. An output lock limits each publication target
-to one publisher. After an abrupt termination, inspect the lock and confirm the
-process is gone before clearing it. Archive the source and kept generations as
-part of the existing operator backup. Power-loss recovery depends on the
-hosting filesystem and those backups.
+shards and signed records. It uses the served `current` target as the source
+for retained files and checks every retained path and SHA-256 before atomically
+replacing `current`. This check covers `pages/`, `html/`, `full/` and immutable
+objects under `publication/`, including carried-forward files outside the new
+snapshot. The catalog, convenience routes and `publication/root.json` can
+advance. If the live root advances after the initial read, this run still
+publishes the identified older snapshot.
+
+Pass `--first-publication` only when intentionally creating a new view on a
+previously unused serving path. The default replacement requires an existing
+`current` symlink. A missing or changed retained object, invalid record, failed
+verification or interrupted generation leaves the previous view active. An
+output lock limits each publication target to one publisher. After an abrupt
+termination, inspect the lock and confirm the process is gone before clearing
+it. Archive the source and kept generations as part of the existing operator
+backup. Power-loss recovery depends on the hosting filesystem and those backups.
 
 The combined image looks under its data directory, normally at
 `/data/ai-views/current`. For a different layout, set an absolute path via
@@ -42,6 +49,30 @@ An empty value disables the mount.
 Keep the parent directory and sibling generation directories visible to the
 static file server. Mounting only the symlink's currently resolved target locks
 the server to one generation. Check the serving user can read the entire view.
+
+## Switch to a prepared generation
+
+When preparing a release away from the serving path, seed the staging layout
+with a complete copy of the active generation, including its carried-forward
+objects. Point staging's `current` symlink at that copy and run the publisher
+against staging's `current` as a replacement. Copy the resolved result into an
+unused sibling directory of the real serving `current` symlink. Keep the
+candidate and retained files unchanged during verification and cutover. Use
+the actual serving path as `--out` for the final switch:
+
+```sh
+node experimental/ceo-155-minimal-static-ai/publish.mjs \
+  --candidate ./data/ai-views/prepared-generation \
+  --out ./data/ai-views/current \
+  --expect-head <reviewed-head>
+```
+
+The publisher requires both serving indexes. It checks the candidate's catalog,
+pinned publication and links, compares it with the currently served immutable
+object set, and only then switches the pointer. If the served view advanced
+since staging was seeded, prepare again from the new active generation. Route
+all serving path changes through the publisher so its lock and retention check
+apply.
 
 ## Freshness, retention and rollback
 
@@ -86,6 +117,9 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory ./test-only-ai-review
 
 Open `http://127.0.0.1:8765/ai`. Use a new directory each time. The smoke check
 exercises the portable root at a relocated URL, an exact-address read, full
-JSON and signed bytes, a failed publication, and a synthetic continuation
-through rollback. The downloadable CI fixture contains only the captured real
-publication under `ai/`. Serve its extracted parent using the same command.
+JSON and signed bytes, and a synthetic continuation through rollback. On two
+signed generations it checks explicit first publication, rejection of missing
+or altered retained objects, and HTTP byte equality of the old objects after a
+successful staged switch. The downloadable CI fixture contains only the
+captured real publication under `ai/`. Serve its extracted parent using the
+same command.

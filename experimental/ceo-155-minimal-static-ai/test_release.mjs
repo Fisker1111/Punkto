@@ -1,11 +1,12 @@
 import { spawn, execFile } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, realpath } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, realpath, rename, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { assert, here, json, recordPath, repo, sha, walk, localRead } from './common.mjs';
 import { generate } from './generate_views.mjs';
 import { mint, publication } from './fixtures.mjs';
+import { inventory } from './verify_views.mjs';
 
 const exec = promisify(execFile);
 const root = process.argv[2] ? path.resolve(process.argv[2]) : await mkdtemp(path.join(tmpdir(), 'punkto-static-'));
@@ -13,14 +14,19 @@ await mkdir(root, { recursive: true });
 const out = path.join(root, 'ai');
 const source = path.join(repo, 'integrations/punkto-mcp/test/fixtures-m6/publication');
 const pinned = json(await readFile(path.join(source, 'root.json')));
-const publish = (input, head, output = out) => exec(process.execPath, [
-  path.join(here, 'publish.mjs'), '--publication', input, '--out', output, '--expect-head', head,
+const release = (mode, input, head, output, firstPublication) => exec(process.execPath, [
+  path.join(here, 'publish.mjs'), mode, input, '--out', output, '--expect-head', head,
+  ...(firstPublication ? ['--first-publication'] : []),
 ], { timeout: 120000 });
-const { stdout } = await publish(source, pinned.head);
+const publish = (input, head, output = out, firstPublication = false) => release('--publication', input, head, output, firstPublication);
+const activate = (input, head, output, firstPublication = false) => release('--candidate', input, head, output, firstPublication);
+await assert.rejects(publish(source, pinned.head), /no current view.*--first-publication/);
+const { stdout } = await publish(source, pinned.head, out, true);
 const result = json(stdout);
 assert.equal(result.head, pinned.head);
 assert.ok(result.verified.relative_links_checked > 500);
 const first = await realpath(out);
+await assert.rejects(publish(source, pinned.head, out, true), /--first-publication requires an absent current path/);
 await assert.rejects(publish(source, 'f'.repeat(64)), /source head differs/);
 assert.equal(await realpath(out), first);
 
@@ -121,12 +127,73 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
   const other = path.join(root, 'moved', 'export');
   await mkdir(path.dirname(other), { recursive: true });
   const continuityView = path.join(root, 'continuity');
-  await publish(synthetic, syntheticRoot.head, continuityView);
+  await publish(synthetic, syntheticRoot.head, continuityView, true);
   const syntheticRead = origin + '/continuity/read/s00000000000_0.json';
   const pageOne = await (await get(syntheticRead)).json();
   assert.ok(pageOne.next);
   const nextURL = new URL(pageOne.next, syntheticRead);
   const nextBytes = await (await get(nextURL)).text();
+  const previous = await realpath(continuityView);
+  const retained = await inventory(previous, { retainedOnly: true });
+  for (const prefix of ['pages/', 'html/', 'full/', 'publication/records/', 'publication/h/', 'publication/manifests/']) {
+    assert.ok(Object.keys(retained).some(file => file.startsWith(prefix)), prefix);
+  }
+  const sourceTwo = path.join(root, 'synthetic-two');
+  const newRecords = await mint([{ h: 'u3bu_23', t: 60, x: 'next snapshot' }]);
+  const headTwo = await publication(sourceTwo, [records[0], ...newRecords], 2);
+
+  const unseeded = path.join(root, 'unseeded');
+  await publish(sourceTwo, headTwo, unseeded, true);
+  const unseededTarget = await realpath(unseeded);
+  await assert.rejects(activate(unseededTarget, headTwo, continuityView), /candidate drops retained immutable object/);
+  assert.equal(await realpath(continuityView), previous);
+  assert.deepEqual(await inventory(previous, { retainedOnly: true }), retained);
+
+  const empty = path.join(root, 'empty');
+  const emptyPointer = path.join(root, 'empty-current');
+  await mkdir(empty);
+  await symlink(path.basename(empty), emptyPointer);
+  await assert.rejects(activate(unseededTarget, headTwo, emptyPointer), /current view has no retained immutable objects/);
+  assert.equal(await realpath(emptyPointer), empty);
+
+  const staging = path.join(root, 'staging');
+  await symlink(path.basename(previous), staging);
+  await publish(sourceTwo, headTwo, staging);
+  const staged = await realpath(staging);
+  assert.notEqual(staged, previous);
+  const altered = path.join(staged, Object.keys(retained).find(file => file.startsWith('full/')));
+  const original = await readFile(altered);
+  await writeFile(altered, Buffer.concat([original, Buffer.from('\n')]));
+  await assert.rejects(activate(staged, headTwo, continuityView), /candidate alters retained immutable object: full\//);
+  assert.equal(await realpath(continuityView), previous);
+  assert.deepEqual(await inventory(previous, { retainedOnly: true }), retained);
+  assert.equal(await (await get(nextURL)).text(), nextBytes);
+  await writeFile(altered, original);
+
+  const index = path.join(staged, 'index.html');
+  const savedIndex = path.join(root, 'staged-index.html');
+  await rename(index, savedIndex);
+  await assert.rejects(activate(staged, headTwo, continuityView), /candidate missing required serving index: index.html/);
+  assert.equal(await realpath(continuityView), previous);
+  await rename(savedIndex, index);
+
+  const activated = json((await activate(staged, headTwo, continuityView)).stdout);
+  assert.equal(activated.verified.retained_immutable_files_checked, Object.keys(retained).length);
+  assert.equal(await realpath(continuityView), staged);
+  for (const [file, info] of Object.entries(retained)) {
+    const saved = new Uint8Array(await (await get(origin + '/continuity/' + file)).arrayBuffer());
+    assert.equal(await sha(saved), info.sha256, file);
+  }
+  const newCatalog = await (await get(origin + '/continuity/index.json')).json();
+  const newRoot = await (await get(origin + '/continuity/publication/root.json')).json();
+  assert.equal(newCatalog.source.head, headTwo);
+  assert.equal(newRoot.head, headTwo);
+  assert.equal(newRoot.seq, 2);
+  await get(origin + '/continuity/read/u3bu_23.html', 'text/html');
+
+  const initial = path.join(root, 'initial');
+  await activate(unseededTarget, headTwo, initial, true);
+  assert.equal(await realpath(initial), unseededTarget);
   await generate(source, other, { expectedHead: pinned.head });
   const moved = await get(origin + '/moved/export/');
   const movedDiscovery = await (await get(new URL('discover.json', moved.url))).json();
@@ -138,7 +205,10 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
   assert.ok(real.files.includes(recordPath(entry.sha256)));
   console.log(JSON.stringify({ records: real.records.length, fixture: out, direct_h: page.h,
     direct_t: entry.t, sparse_h: exact.h, sparse_t: message.t, navigation_documents: 3,
-    head: pinned.head, verification: result.verified, rollback_continuation: 'PASS' }));
+    head: pinned.head, verification: result.verified, rollback_continuation: 'PASS',
+    staged_cutover: { first_publication: 'PASS', unseeded_rejected: 'PASS', altered_rejected: 'PASS',
+      missing_index_rejected: 'PASS', byte_identical_http_objects: activated.verified.retained_immutable_files_checked,
+      new_head: newRoot.head } }));
 } finally {
   python.kill();
   await stopped;
