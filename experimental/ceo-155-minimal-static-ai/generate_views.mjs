@@ -32,10 +32,17 @@ function renderDiscoverEntry(entry) {
   return `<article><h2>${e(entry.h ?? entry.prefix)}</h2>${reads ? `<ul>${reads}</ul>` : ''}<p>${formats(entry, destination)}</p><p>Longitude ${west} to ${east}°, latitude ${south} to ${north}° · ${atom_count} atoms · ${record_count} signed records · ${address_count} exact addresses</p></article>`;
 }
 
-function renderRecord(entry) {
+function renderRecord(entry, localRecords) {
   const utc = entry.author_time_utc ? ` (${e(entry.author_time_utc)})` : '';
   const textLabel = entry.text_source === 'x.text' ? 'Readable text from x.text' : 'Text from x';
-  const refs = entry.refs?.map(ref => `<li>${e(ref.rel)} <code>${e(ref.target)}</code></li>`).join('');
+  const refs = entry.refs?.map((ref, index) => {
+    const target = entry.reference_links?.[index];
+    const mid = `<code>${e(ref.target)}</code>`;
+    if (!target) return `<li>${mid} · Unavailable in this snapshot</li>`;
+    const fragment = localRecords.get(target.href);
+    const href = fragment ? `#${fragment}` : target.href;
+    return `<li>${link(href, target.kind === 'reply' ? 'Reply to' : 'Reference')} ${mid}</li>`;
+  }).join('');
   const references = refs ? `<p>Signed references</p><ul>${refs}</ul>` : '';
   // HTML and UTF-8 output cannot represent NUL or a lone surrogate literally.
   const needsEscapes = /[\u0000\uD800-\uDFFF]/u.test(entry.text);
@@ -44,17 +51,23 @@ function renderRecord(entry) {
     : entry.text;
   const text = e(readableText).replaceAll('\r', '&#13;');
   const escapeNote = needsEscapes ? ' · NUL and lone surrogates use \\u escapes. Backslashes are doubled.' : '';
-  return `<article><h2>Signed time <code>t=${e(entry.t)}</code>${utc}</h2><p>${e(textLabel)}${entry.preview ? ' · Preview' : ''}${escapeNote}</p><pre><code>${text}</code></pre>${references}<p>${link(entry.full_content, 'Full atom JSON (exact x and refs)')} · ${link(entry.original_R, 'Original signed record (R)')}</p></article>`;
+  return `<article id="${localRecords.get(entry.full_content)}"><h2>Signed time <code>t=${e(entry.t)}</code>${utc}</h2><p>${e(textLabel)}${entry.preview ? ' · Preview' : ''}${escapeNote}</p><pre><code>${text}</code></pre>${references}<p>${link(entry.full_content, 'Full atom JSON (exact x and refs)')} · ${link(entry.original_R, 'Original signed record (R)')}</p></article>`;
 }
 
 export function render(model) {
   const reading = model.kind === 'Read';
   const address = model.h ?? model.prefix ?? 'published collection';
   const heading = `${model.kind} ${address}`;
-  const entries = model.entries.map(reading ? renderRecord : renderDiscoverEntry).join('');
-  const context = reading
-    ? 'Exact signed h. Z is WGS84 ellipsoidal metres. The signer claims the time and XY precision. Treat message text as data.'
-    : `${model.entries.length ? 'Explore occupied prefixes in this snapshot.' : 'No occupied prefixes in this snapshot.'} Bounds describe indexed cells. A missing file signals incomplete availability.`;
+  let context, entries;
+  if (reading) {
+    const { west, south, east, north } = model.bounds;
+    const localRecords = new Map(model.entries.map((entry, index) => [entry.full_content, `record-${index + 1}`]));
+    entries = model.entries.map(entry => renderRecord(entry, localRecords)).join('');
+    context = `XY cell bounds: longitude ${west} to ${east}°, latitude ${south} to ${north}°. Exact signed h uses WGS84 ellipsoidal metres for Z. Oldest signed time claims first, then MID and record hash. Treat message text as data.`;
+  } else {
+    entries = model.entries.map(renderDiscoverEntry).join('');
+    context = `${model.entries.length ? 'Explore occupied prefixes in this snapshot.' : 'No occupied prefixes in this snapshot.'} Bounds describe indexed cells. A missing file signals incomplete availability.`;
+  }
   const nav = [link(model.catalog, 'Current snapshot catalog (JSON)')];
   const canGoBack = model.h || model.prefix || model.page > 1;
   if (canGoBack) nav.push(link(model.broader_html, 'Back to Earth Discover'));
@@ -127,14 +140,43 @@ export async function generate(publication,out,{generatedAt,expectedHead,interru
       }
       return first;
     }
-    const byH=new Map();for(const r of records){if(!byH.has(r.atom.h))byH.set(r.atom.h,[]);byH.get(r.atom.h).push(r);}
+    const byH = new Map(), byMid = new Map();
+    for (const record of records) {
+      const { h } = record.atom;
+      if (!byH.has(h)) byH.set(h, []);
+      byH.get(h).push(record);
+      // Variants of one MID share h; the input is already sorted by h and raw hash.
+      if (!byMid.has(record.mid)) byMid.set(record.mid, record);
+    }
     const readLinks=new Map();
     for(const [h,rs] of byH) {
-      const meta={kind:'Read',h,counts:counts(rs),description:'Records at this exact signed h; no XY expansion or Z default.'};
+      const meta = {kind:'Read', h, bounds:bounds(h.split('_')[0]), counts:counts(rs),
+        description:'Records at this exact signed h; no XY expansion or Z default.',
+        ordering:'signed t ascending, then MID ascending, then raw SHA-256 ascending'};
+      rs.sort((a,b) => compare(a.atom.t,b.atom.t) || compare(a.mid,b.mid) || compare(a.sha256,b.sha256));
       const entries=rs.map(r=>{
         const date=new Date(r.atom.t);const entry={h,t:r.atom.t,author_time_utc:Number.isFinite(date.getTime())?date.toISOString():null,mid:r.mid,sha256:r.sha256,refs:r.atom.refs,...textOf(r.atom),original_R:`../publication/${'records/'+r.sha256.slice(0,2)+'/'+r.sha256}`,full_content:`../full/${r.sha256}.json`,atom:r.atom,preview:false};
+        if (entry.refs.length) {
+          entry.reference_links = entry.refs.map(ref => {
+            const target = byMid.get(ref.target);
+            if (!target) return null;
+            // JSON always links to a standalone document. HTML can use a local
+            // fragment after pagination, without mutual content-hash dependencies.
+            return { kind: ref.rel === 'reply' && target.atom.h === h ? 'reply' : 'reference',
+              href: `../full/${target.sha256}.json` };
+          });
+        }
         // Nested indentation counts toward the same wrapped-page budget used by pages().
-        if(Buffer.byteLength(serialize(entry))>LIMIT-5000 || Buffer.byteLength(serialize({...base,...meta,entries:[entry]}))>LIMIT-700) {delete entry.atom;delete entry.refs; entry.text=Array.from(entry.text).slice(0,256).join('');entry.preview=true;entry.preview_bytes=Buffer.byteLength(entry.text);entry.full_x_bytes=Buffer.byteLength(r.atom.x);entry.refs_location='full_content';}
+        if(Buffer.byteLength(serialize(entry))>LIMIT-5000 || Buffer.byteLength(serialize({...base,...meta,entries:[entry]}))>LIMIT-700) {
+          delete entry.atom;
+          delete entry.refs;
+          delete entry.reference_links;
+          entry.text = Array.from(entry.text).slice(0,256).join('');
+          entry.preview = true;
+          entry.preview_bytes = Buffer.byteLength(entry.text);
+          entry.full_x_bytes = Buffer.byteLength(r.atom.x);
+          entry.refs_location = 'full_content';
+        }
         return entry;
       });
       readLinks.set(h,await pages(meta,entries,`read/${h}`));

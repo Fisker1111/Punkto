@@ -1,14 +1,21 @@
 """Protocol-neutral, confined static serving for an optional bundled UI."""
 import gzip
+from hashlib import sha256
 from pathlib import Path
-from urllib.parse import unquote
+import re
+from urllib.parse import quote, unquote
 
-# Vendored third-party libraries under the web root's /lib/ change only with a
-# deploy. Matches the Caddy node policy and docs/cache-cloudflare.md.
-LIB_CACHE_CONTROL = 'public, max-age=86400, immutable'
+# Shared by retained byte-addressed AI files and the existing vendored /lib/ policy.
+IMMUTABLE_CACHE_CONTROL = 'public, max-age=86400, immutable'
 NO_STORE = 'no-cache, no-store, must-revalidate'
 GZIP_SUFFIXES = ('.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.map', '.webmanifest')
 GZIP_MIN_BYTES = 1024
+AI_IMMUTABLE = re.compile(
+    r'/(?:pages/|publication/manifests/|publication/h/(?:[0123456789bcdefghjkmnpqrstuvwxyz]/){2,10})[a-f0-9]{64}\.json'
+    r'|/html/[a-f0-9]{64}\.html'
+    r'|/publication/(?:records|segments)/([a-f0-9]{2})/\1[a-f0-9]{62}'
+)
+ENTITY_TAG = re.compile(r'(?:^|,)[ \t]*(?:W/)?("[\x21\x23-\x7e\x80-\xff]*")[ \t]*(?=,|$)')
 
 
 class StaticWeb:
@@ -85,28 +92,43 @@ class StaticWeb:
         body = raw
         if encoded:
             body = gzip.compress(raw, compresslevel=6, mtime=0) if ai_view else self._gzipped(target, raw)
-        if ai_view or page_alias or (target.suffix in ('.html', '.js', '.mjs', '.json') and not cacheable_lib):
+        status = 200
+        etag = None
+        if ai_view:
+            digest = sha256(raw).hexdigest()
+            immutable = AI_IMMUTABLE.fullmatch(decoded) and Path(decoded).stem == digest
+            cache_control = IMMUTABLE_CACHE_CONTROL if immutable else 'no-cache'
+            etag = f'"{sha256(body).hexdigest() if encoded else digest}"'
+            conditions = ','.join(handler.headers.get_all('If-None-Match', []))
+            if conditions.strip() == '*' or etag in ENTITY_TAG.findall(conditions):
+                status = 304
+        elif page_alias or (target.suffix in ('.html', '.js', '.mjs', '.json') and not cacheable_lib):
             cache_control = NO_STORE
         elif cacheable_lib:
-            cache_control = LIB_CACHE_CONTROL
+            cache_control = IMMUTABLE_CACHE_CONTROL
         else:
             cache_control = 'public, max-age=3600'
-        handler.send_response(200)
-        handler.send_header('Content-Type', 'text/html; charset=utf-8' if page_alias else self.MIME.get(target.suffix, 'application/octet-stream'))
-        handler.send_header('Content-Length', str(len(body)))
+        handler.send_response(status)
+        if status == 200:
+            handler.send_header('Content-Type', 'text/html; charset=utf-8' if page_alias else self.MIME.get(target.suffix, 'application/octet-stream'))
+            handler.send_header('Content-Length', str(len(body)))
         if encoded:
             handler.send_header('Content-Encoding', 'gzip')
         if compressible:
             handler.send_header('Vary', 'Accept-Encoding')
+        if etag is not None:
+            handler.send_header('ETag', etag)
         handler.send_header('X-Content-Type-Options', 'nosniff')
         handler.send_header('Cache-Control', cache_control)
         handler.end_headers()
-        if handler.command != 'HEAD':
+        if status == 200 and handler.command != 'HEAD':
             handler.wfile.write(body)
         return True
 
     @staticmethod
-    def _redirect(handler, location):
+    def _redirect(handler, location, query):
+        if query:
+            location += '?' + quote(query, safe="!$&'()*+,/:;=?@%[]")
         handler.send_response(307)
         handler.send_header('Location', location)
         handler.send_header('Cache-Control', NO_STORE)
@@ -114,20 +136,21 @@ class StaticWeb:
         handler.end_headers()
         return True
 
-    def serve(self, handler, path):
+    def serve(self, handler, path, query=''):
         if handler.command not in ('GET', 'HEAD'):
             return False
         decoded = unquote(path)
         if decoded == '/api' or decoded.startswith('/api/'):
             return False
-        if self.ai_root and (path == '/ai' or path.startswith('/ai/')):
+        uppercase_entrance = path in ('/AI', '/AI/')
+        if self.ai_root and (uppercase_entrance or path == '/ai' or path.startswith('/ai/')):
             root = self.ai_root.resolve()
             if (root / 'index.html').is_file() and (root / 'index.json').is_file():
-                if path == '/ai':
-                    return self._redirect(handler, '/ai/')
+                if uppercase_entrance or path == '/ai':
+                    return self._redirect(handler, '/ai/', query)
                 return self._serve_path(handler, root, decoded[len('/ai'):], ai_view=True)
-        if path == '/ai/' and self.root and '/ai' in self.pages:
-            return self._redirect(handler, '/ai')
+        if self.root and '/ai' in self.pages and (uppercase_entrance or path == '/ai/'):
+            return self._redirect(handler, '/ai', query)
         for prefix, root in self.mounts:
             if decoded == prefix or decoded.startswith(prefix + '/'):
                 relative = decoded[len(prefix):] or '/'
@@ -137,6 +160,8 @@ class StaticWeb:
         if self.root is None:
             return False
         if path in self.pages:
-            return self._serve_path(handler, self.root, '/' + self.pages[path], page_alias=True)
+            return self._serve_path(handler, self.root, '/' + self.pages[path], page_alias=True, ai_view=path == '/ai')
+        if path in ('/ai.html', '/ai-advanced.html'):
+            return self._serve_path(handler, self.root, decoded, ai_view=True)
         return self._serve_path(handler, self.root, decoded, spa_fallback=self.spa_fallback,
                                 cacheable_lib=decoded.startswith('/lib/'))

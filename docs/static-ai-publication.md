@@ -100,10 +100,13 @@ changed bytes. It does not avoid validation or rendering. Keep the immutable
 objects required by the agreed retention window. Schedule any fresh object
 tree only after that window has expired. This version has no automatic pruning.
 
-Keep mutable entrances, catalogs, aliases and publication roots revalidated.
-Use an initial one-day immutable TTL only for byte-addressed successful
-responses after confirming retention. Full-atom JSON names use the binary
-record digest and should revalidate. [Route-specific caching proposal](../experimental/ceo-155-minimal-static-ai/CACHE_HEADERS.md)
+The bundled handler revalidates mutable entrances, catalogs, aliases, full-atom
+JSON and the copied publication root. Successful byte-addressed files under
+the guarded `/ai/` export use a one-day immutable TTL when the decoded bytes
+match the filename digest. Strong ETags identify the served encoding. Before
+cutover, confirm that the ingress preserves these headers and that every issued
+immutable URL remains available through candidates and rollback.
+[Route-specific caching](../experimental/ceo-155-minimal-static-ai/CACHE_HEADERS.md)
 
 ## Serve the review fixture locally
 
