@@ -1,5 +1,11 @@
 # Codex Current Task
 
+Current `/ai` implementation handoff: [CEO-OS #171](https://github.com/Fisker1111/CEO-OS/issues/171).
+The Founder starts GitHub queue work directly. Use that issue for scope, tests,
+review and release gates.
+
+## Historical Pilot-1 hold
+
 Status: **HOLD — glowing atom orb polish implemented, awaiting review/test1 deployment**
 
 Repository: `Fisker1111/Punkto`

@@ -103,8 +103,18 @@ links are immutable. Broader navigation explicitly refreshes catalog context; it
 is not an immutable snapshot continuation. The retained old export is a complete
 view with its own broader-navigation aliases.
 
-Addresses sort by exact h; variants sort by raw hash. The candidate budgets are
-50 entries and 32 KiB JSON, whichever first. Prefixes use standard interval-decoded
+Discover retains spatial order. Read sorts by the numeric signed time claim,
+then MID and raw record hash before pagination. Read shows the bounds of the
+signed XY cell and retains the exact signed h, including Z. `refs` retains the
+signed values. The `reference_links` array follows the same order and adds
+navigation only for valid targets in the pinned snapshot. Each link selects the
+lowest raw hash among that target's valid variants. JSON uses standalone full
+atom links. HTML can link locally within the same page. A `reply` link requires
+the signed `reply` relation and the same exact h. Missing targets have a `null`
+link, including targets only retained from an older snapshot. Large previews
+link to full JSON for the complete signed references.
+
+The candidate budgets are 50 entries and 32 KiB JSON, whichever first. Prefixes use standard interval-decoded
 bounds and collapse single-child chains. Counts distinguish MID, raw hash, and h.
 Every count and absence claim is publisher/snapshot scoped. Short XY remains coarse;
 padded publication lower-edge keys are only indexing keys. `_0` is not ground.

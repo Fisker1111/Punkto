@@ -5,7 +5,7 @@ import threading
 import uuid
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse, urlsplit
 from urllib.request import Request, urlopen
 
 from carrier import (BODY_LIMIT, RECORD_LIMIT, ResourceLimit, State, VERSION,
@@ -288,7 +288,8 @@ class Node:
                 for name, value in (headers or {}).items():
                     self.send_header(name, str(value))
                 self.end_headers()
-                self.wfile.write(raw)
+                if self.command != 'HEAD':
+                    self.wfile.write(raw)
 
             def dispatch(self):
                 parsed = urlparse(self.path)
@@ -339,8 +340,10 @@ class Node:
                             raise ValueError('sync phase')
                         return {'ok': True}
                 # Static fallback uses the original path so unknown API routes stay errors.
-                if node.web and node.web.serve(self, urlparse(self.path).path):
-                    return None
+                if node.web:
+                    static = urlsplit(self.path)
+                    if node.web.serve(self, static.path, static.query):
+                        return None
                 raise ValueError('unknown operation')
 
             def handle_request(self):

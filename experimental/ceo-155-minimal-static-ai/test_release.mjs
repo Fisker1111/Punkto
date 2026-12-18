@@ -3,8 +3,8 @@ import { mkdtemp, mkdir, readFile, realpath, rename, symlink, writeFile } from '
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { assert, here, json, recordPath, repo, sha, walk, localRead } from './common.mjs';
-import { generate } from './generate_views.mjs';
+import { assert, carrier, here, json, recordPath, repo, sha, walk, localRead } from './common.mjs';
+import { bounds, generate } from './generate_views.mjs';
 import { mint, publication } from './fixtures.mjs';
 import { inventory } from './verify_views.mjs';
 
@@ -119,27 +119,103 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
 `, origin + '/ai'], { cwd: repo, timeout: 20000 });
 
   const synthetic = path.join(root, 'synthetic');
+  const h = 's00000000000_0';
+  // Two canonical Ed25519 signatures for the same body, using a fixed test key
+  // and distinct nonces. The ordinary verifier must accept both raw variants.
+  const variants = await Promise.all([
+    'AAAAcAAAAApwdW5rdGkvMC42AAAAATIAAAAOczAwMDAwMDAwMDAwXzAAAAAQc2FtZSBNSUQgZml4dHVyZQAAAAdlZDI1NTE5AAAAIDtqJ7zOtqQtYqOo0CpvDXNlMhV3HeJDpjrASKGLWdopAAAAAAAAAAAAAABA34ofmvFknLKjoUHaSH28kzY37V1eASqMfLG2bwACdLBY5bOZB3tEBt0hyJ4jQVQ+JL4GM8PtczygyDzH/p1sDg==',
+    'AAAAcAAAAApwdW5rdGkvMC42AAAAATIAAAAOczAwMDAwMDAwMDAwXzAAAAAQc2FtZSBNSUQgZml4dHVyZQAAAAdlZDI1NTE5AAAAIDtqJ7zOtqQtYqOo0CpvDXNlMhV3HeJDpjrASKGLWdopAAAAAAAAAAAAAABAzhoymU6DXBk+K/M5CfRDc64s+U3e8P2SIDXEg2cGN8IVNQqU1GNoMKdkRs9XBCzyr7PkBw33NeCPcw/LEW3fCg==',
+  ].map(async data => {
+    const record = Uint8Array.from(Buffer.from(data, 'base64'));
+    const verified = await carrier.validate(record);
+    assert.equal(verified.state, 'VALID');
+    return { record, address: verified.address, sha256: await sha(record) };
+  }));
+  assert.equal(variants[0].address, variants[1].address);
+  assert.notEqual(variants[0].sha256, variants[1].sha256);
+  const chosen = variants.map(variant => variant.sha256).sort()[0];
+  const remoteH = 'u3bu_-1234567890123456789.0123';
+  const [remote, absent] = await mint([{ h: remoteH, t: 0, x: 'Cross-address target' },
+    { h, t: 1, x: 'Absent target' }]);
+  const reply = { rel: 'reply', target: variants[0].address };
+  const refs = [reply, { rel: 'reply', target: remote.address }, { rel: 'reply', target: absent.address }];
+  const [localReply, distantReply, preview] = await mint([
+    { h, t: 3, x: 'Local reply <em>😀</em>', refs },
+    { h, t: Number.MAX_SAFE_INTEGER, x: 'Reply on the final page', refs: [reply] },
+    { h: remoteH, t: 1, x: 'Many references', refs: Array.from({ length: 220 }, () => reply) },
+  ]);
   const records = await mint(Array.from({ length: 60 }, (_, i) => ({
-    h: 's00000000000_0', t: i, x: 'isolated continuation fixture ' + i,
+    h, t: i, x: 'isolated continuation fixture ' + i,
   })));
-  await publication(synthetic, records, 1);
+  await publication(synthetic, [...records, ...variants, remote, localReply, distantReply, preview], 1);
   const syntheticRoot = json(await readFile(path.join(synthetic, 'root.json')));
   const other = path.join(root, 'moved', 'export');
   await mkdir(path.dirname(other), { recursive: true });
   const continuityView = path.join(root, 'continuity');
   await publish(synthetic, syntheticRoot.head, continuityView, true);
-  const syntheticRead = origin + '/continuity/read/s00000000000_0.json';
+  const syntheticRead = origin + '/continuity/read/' + h + '.json';
   const pageOne = await (await get(syntheticRead)).json();
+  assert.match(pageOne.ordering, /signed t ascending.*MID ascending.*SHA-256 ascending/);
+  const visible = await (await get(new URL(pageOne.html, syntheticRead))).text();
+  const targetNumber = pageOne.entries.findIndex(entry => entry.sha256 === chosen) + 1;
+  assert.ok(targetNumber > 0);
+  const fragment = `record-${targetNumber}`;
+  assert.equal(visible.split(`id="${fragment}"`).length, 2);
+  assert.match(visible, new RegExp(`href="#${fragment}">Reply to`));
+  assert.ok(visible.includes(`href="../full/${remote.sha256}.json">Reference`));
+  assert.match(visible, /Unavailable in this snapshot/);
+  assert.ok(visible.includes('Local reply &lt;em&gt;😀&lt;/em&gt;'));
+  const anchors = [...visible.matchAll(/id="(record-\d+)"/g)].map(match => match[1]);
+  assert.equal(anchors.length, pageOne.entries.length);
+  assert.equal(new Set(anchors).size, anchors.length);
+  const localEntry = pageOne.entries.find(entry => entry.sha256 === localReply.sha256);
+  assert.deepEqual(localEntry.refs, refs);
+  assert.deepEqual(localEntry.atom, carrier.decodeRecord(localReply.record).atom);
+  assert.deepEqual(localEntry.reference_links, [
+    { href: `../full/${chosen}.json`, kind: 'reply' },
+    { href: `../full/${remote.sha256}.json`, kind: 'reference' },
+    null,
+  ]);
+  const remoteRead = origin + '/continuity/read/' + remoteH + '.json';
+  const coarsePage = await (await get(remoteRead)).json();
+  assert.equal(coarsePage.h, remoteH);
+  assert.deepEqual(coarsePage.bounds, bounds('u3bu'));
+  assert.notDeepEqual(coarsePage.bounds, bounds('u3bu000000'));
+  const previewEntry = coarsePage.entries.find(entry => entry.sha256 === preview.sha256);
+  assert.ok(previewEntry.preview);
+  assert.equal(previewEntry.refs_location, 'full_content');
+  assert.equal(previewEntry.reference_links, undefined);
+  const fullPreview = await (await get(new URL(previewEntry.full_content, remoteRead))).json();
+  assert.deepEqual(fullPreview, carrier.decodeRecord(preview.record).atom);
   assert.ok(pageOne.next);
   const nextURL = new URL(pageOne.next, syntheticRead);
   const nextBytes = await (await get(nextURL)).text();
+  const ordered = [...pageOne.entries];
+  let pageURL = nextURL;
+  let lastHTML;
+  while (pageURL) {
+    const raw = await (await get(pageURL)).text();
+    assert.ok(Buffer.byteLength(raw) <= 32768);
+    const page = JSON.parse(raw);
+    assert.ok(page.entries.length <= 50);
+    ordered.push(...page.entries);
+    if (!page.next) lastHTML = await (await get(new URL(page.html, pageURL))).text();
+    pageURL = page.next && new URL(page.next, pageURL);
+  }
+  const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  assert.deepEqual(ordered, [...ordered].sort((a, b) => compare(a.t, b.t) || compare(a.mid, b.mid) || compare(a.sha256, b.sha256)));
+  const finalEntry = ordered.at(-1);
+  assert.equal(finalEntry.sha256, distantReply.sha256);
+  assert.equal(finalEntry.t, Number.MAX_SAFE_INTEGER);
+  assert.equal(finalEntry.author_time_utc, null);
+  assert.ok(lastHTML.includes(`href="../full/${chosen}.json">Reply to`));
   const previous = await realpath(continuityView);
   const retained = await inventory(previous, { retainedOnly: true });
   for (const prefix of ['pages/', 'html/', 'full/', 'publication/records/', 'publication/h/', 'publication/manifests/']) {
     assert.ok(Object.keys(retained).some(file => file.startsWith(prefix)), prefix);
   }
   const sourceTwo = path.join(root, 'synthetic-two');
-  const newRecords = await mint([{ h: 'u3bu_23', t: 60, x: 'next snapshot' }]);
+  const newRecords = await mint([{ h, t: 60, x: 'Reply to a retained-only target', refs: [reply] }]);
   const headTwo = await publication(sourceTwo, [records[0], ...newRecords], 2);
 
   const unseeded = path.join(root, 'unseeded');
@@ -189,7 +265,10 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
   assert.equal(newCatalog.source.head, headTwo);
   assert.equal(newRoot.head, headTwo);
   assert.equal(newRoot.seq, 2);
-  await get(origin + '/continuity/read/u3bu_23.html', 'text/html');
+  const newRead = await (await get(syntheticRead)).json();
+  const retainedOnly = newRead.entries.find(entry => entry.sha256 === newRecords[0].sha256);
+  assert.deepEqual(retainedOnly.reference_links, [null]);
+  assert.equal((await (await get(origin + '/continuity/full/' + chosen + '.json')).json()).h, h);
 
   const initial = path.join(root, 'initial');
   await activate(unseededTarget, headTwo, initial, true);
