@@ -100,7 +100,12 @@ try {
   assert.equal(pageResponse.status, 200);
   assert.equal(pageResponse.headers.get('content-type'), 'text/html; charset=utf-8');
   assert.equal(pageResponse.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(pageResponse.headers.get('cache-control'), 'no-cache, no-store, must-revalidate');
+  assert.equal(pageResponse.headers.get('cache-control'), 'no-cache');
+  const cachedTag = pageResponse.headers.get('etag');
+  assert.ok(cachedTag);
+  const revalidated = await fetch(pageResponse.url, { headers: { 'If-None-Match': cachedTag } });
+  assert.equal(revalidated.status, 304);
+  assert.equal(await revalidated.text(), '');
   assert.match(await pageResponse.text(), /Read first\./);
   const compatibilityPage = await fetch(new URL('ai-bootstrap.html', pageResponse.url));
   assert.equal(compatibilityPage.status, 200);
