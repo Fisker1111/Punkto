@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { lstat,readFile,readdir,stat } from 'node:fs/promises';
 import { assert,sha,json } from './common.mjs';
 export const retainedTrees = ['pages', 'html', 'full', 'publication'];
+export const urlKeys = new Set(['href','html','next','next_html','full_content','original_R','catalog','broader','broader_html','entrance','discover','immutable_discover']);
 
 export async function inventory(dir, { retainedOnly = false } = {}) {
   const result = Object.create(null);
@@ -41,13 +42,23 @@ export async function verify(dir, { retainFrom } = {}) {
       retainedChecked++;
     }
   }
-  const urlKeys=new Set(['href','html','next','next_html','full_content','original_R','catalog','broader','broader_html','entrance','discover','immutable_discover']);
   async function check(relative,href){if(/^(https?:|#)/.test(href))return;assert.ok(!href.startsWith('/'),'document relative only');
     for(const base of ['https://first.invalid/ai/','https://second.invalid/moved/export/','file:///removable-copy/']){const target=new URL(href,new URL(relative,base));assert.ok(target.href.startsWith(base),`${relative}: escapes export ${href}`);const name=decodeURIComponent(target.href.slice(base.length).split('#')[0]);assert.ok(files[name],`${relative}: unavailable/incomplete ${href}`);if(base.startsWith('file:')&&name.endsWith('.html'))localHtml++;}hrefs++;
   }
   for(const [name,info] of Object.entries(files)){
     if(name.startsWith('publication/')||name.startsWith('full/'))continue;
-    if(name.endsWith('.html')){const raw=await readFile(path.join(dir,name),'utf8');assert.ok(!/<script\b|<img\b|<iframe\b|<[^>]*\son\w+=/i.test(raw));for(const m of raw.matchAll(/href="([^"]*)"/g))await check(name,m[1].replaceAll('&amp;','&'));if(name.startsWith('html/'))assert.equal(name,`html/${info.sha256}.html`);}
+    if(name.endsWith('.html')) {
+      const raw=await readFile(path.join(dir,name),'utf8');
+      assert.ok(!/<script\b|<img\b|<iframe\b|<[^>]*\son\w+=/i.test(raw));
+      for (const [, href] of raw.matchAll(/href="([^"]*)"/g)) {
+        if (/^#record-\d+$/.test(href)) {
+          assert.equal(raw.split(`id="${href.slice(1)}"`).length, 2, `${name}: missing or duplicate ${href}`);
+        } else {
+          await check(name,href.replaceAll('&amp;','&'));
+        }
+      }
+      if(name.startsWith('html/'))assert.equal(name,`html/${info.sha256}.html`);
+    }
     if(name.endsWith('.json')){const model=json(await readFile(path.join(dir,name)));if(name.startsWith('pages/'))assert.equal(name,`pages/${info.sha256}.json`);if(model.entries){assert.ok(info.bytes<=32768);assert.ok(model.entries.length<=50);assert.equal(model.complete,model.next===null);assert.ok(!('head'in model));}
       async function visit(v,k){if(typeof v==='string'&&urlKeys.has(k))await check(name,v);else if(v&&typeof v==='object'&&k!=='atom')for(const [a,b]of Object.entries(v))await visit(b,a);}await visit(model);
     }
