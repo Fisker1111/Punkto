@@ -298,7 +298,7 @@ class PersistentNode(Node):
     def special_route(self, method, path, query, body=None):
         if method == 'POST' and path == '/submit' and body is not None:
             return Response(**self.submit_records(body['records']))
-        if method != 'GET':
+        if method != 'GET' and (method, path) != ('HEAD', '/nodes.json'):
             return None
         version = os.environ.get('PUNKTO_BUILD_VERSION') or VERSION
         if path == '/nodes.json':

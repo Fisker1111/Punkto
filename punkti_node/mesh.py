@@ -288,12 +288,13 @@ class Node:
                 for name, value in (headers or {}).items():
                     self.send_header(name, str(value))
                 self.end_headers()
-                self.wfile.write(raw)
+                if self.command != 'HEAD':
+                    self.wfile.write(raw)
 
             def dispatch(self):
-                parsed = urlparse(self.path)
+                original = urlparse(self.path)
                 # Deployment aliases preserve the native peer protocol surface.
-                parsed = parsed._replace(path=node.api_path(parsed.path))
+                parsed = original._replace(path=node.api_path(original.path))
                 special = node.special_route(self.command, parsed.path, parsed.query)
                 if special is not None:
                     return special
@@ -339,7 +340,7 @@ class Node:
                             raise ValueError('sync phase')
                         return {'ok': True}
                 # Static fallback uses the original path so unknown API routes stay errors.
-                if node.web and node.web.serve(self, urlparse(self.path).path):
+                if node.web and node.web.serve(self, original.path, original.query):
                     return None
                 raise ValueError('unknown operation')
 

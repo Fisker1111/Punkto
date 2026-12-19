@@ -1,8 +1,10 @@
 """Real HTTP coverage of optional UI hosting and deployment route aliases."""
 import gzip
+from hashlib import sha256
 import http.client
 import json
 from pathlib import Path
+import socket
 import tempfile
 import unittest
 from urllib.parse import quote
@@ -41,6 +43,15 @@ class WebTests(unittest.TestCase):
         conn.close()
         return result
 
+    def wire_body(self, path, method, headers=()):
+        # http.client discards the body of HEAD and 304 even if the server sends one.
+        request = '\r\n'.join([f'{method} {path} HTTP/1.1', 'Host: localhost',
+                              'Connection: close', *headers, '', ''])
+        with socket.create_connection(('127.0.0.1', self.node.server.server_port), timeout=3) as sock:
+            sock.sendall(request.encode('ascii'))
+            with sock.makefile('rb') as reply:
+                return reply.read().split(b'\r\n\r\n', 1)[1]
+
     def test_static_and_headers(self):
         for path, mime in [('/', 'text/html'), ('/app.js', 'text/javascript'), ('/module.mjs', 'text/javascript'), ('/manifest.json', 'application/json'), ('/icon.png', 'image/png'), ('/style.css', 'text/css'), ('/font.woff2', 'font/woff2')]:
             status, headers, raw = self.get(path)
@@ -74,6 +85,9 @@ class WebTests(unittest.TestCase):
         self.assertEqual(headers['Cache-Control'], 'public, max-age=86400, immutable')
         self.assertEqual(raw, big)
         self.assertNotIn('Content-Encoding', headers)
+        status, headers, raw = self.get('/lib/vendor.js;v=1')
+        self.assertEqual((status, raw), (200, big))
+        self.assertEqual(headers['Cache-Control'], 'public, max-age=86400, immutable')
         self.assertEqual(self.get('/lib/vendor.css')[1]['Cache-Control'], 'public, max-age=86400, immutable')
         self.assertIn('no-store', self.get('/big.js')[1]['Cache-Control'])
         # Publication mount keeps its existing policy even under a lib-like name.
@@ -132,7 +146,8 @@ class WebTests(unittest.TestCase):
         self.assertEqual(raw, b'<h1>machine entrance</h1>')
         self.assertEqual(headers['Content-Type'], 'text/html; charset=utf-8')
         self.assertEqual(headers['X-Content-Type-Options'], 'nosniff')
-        self.assertEqual(headers['Cache-Control'], 'no-cache, no-store, must-revalidate')
+        self.assertEqual(headers['Cache-Control'], 'no-cache')
+        self.assertEqual(self.get('/ai', headers={'If-None-Match': headers['ETag']})[0], 304)
         self.assertEqual(self.get('/ai', 'HEAD')[2], b'')
         self.assertEqual(self.get('/ai.html')[0], 200)
         self.assertEqual(self.get('/ai/')[1]['Location'], '/ai')
@@ -161,6 +176,13 @@ class WebTests(unittest.TestCase):
         self.node.web = StaticWeb(self.web, True, pages=self.config['web']['pages'], ai_root=current)
         self.assertEqual(self.get('/ai')[2], b'fallback entrance')
         self.assertEqual(self.get('/ai/')[1]['Location'], '/ai')
+        query = '?next=%2F%2Fexample.test&line=%0d%0a&tag=a+b&tag=b'
+        for method in ('GET', 'HEAD'):
+            for uppercase in ('/AI', '/AI/'):
+                code, headers, raw = self.get(uppercase + query, method)
+                self.assertEqual((code, headers['Location'], raw), (307, '/ai' + query, b''))
+                self.assertEqual(self.get(headers['Location'], method)[0], 200)
+        self.assertEqual(self.get('/AI/other')[0], 404)
         for label in ('first', 'second'):
             view = self.root / label
             view.mkdir()
@@ -175,8 +197,66 @@ class WebTests(unittest.TestCase):
             self.assertIn('no-store', headers['Cache-Control'])
             self.assertEqual(self.get('/ai/')[2].decode(), label)
             self.assertEqual(self.get('/ai/index.json')[1]['Content-Type'], 'application/json')
+            for method in ('GET', 'HEAD'):
+                for alias in ('/AI', '/AI/', '/ai'):
+                    code, headers, raw = self.get(alias + query, method)
+                    self.assertEqual((code, headers['Location'], raw), (307, '/ai/' + query, b''))
+                    self.assertEqual(self.get(headers['Location'], method)[0], 200)
+        self.assertEqual(self.get('/AI/index.json')[0], 404)
         for route in ('/ai/escape', '/ai/%2e%2e/secret', '/ai//index.json', '/ai/missing.json'):
             self.assertEqual(self.get(route)[0], 404, route)
+
+    def test_ai_cache_by_representation_and_retained_route(self):
+        self.node.web = StaticWeb(self.web, ai_root=self.root / 'view')
+        view = self.root / 'view'
+        raw = json.dumps({'value': 'body ' * 500}).encode()
+        digest = sha256(raw).hexdigest()
+        immutable = [f'pages/{digest}.json', f'html/{digest}.html',
+                     f'publication/manifests/{digest}.json', f'publication/h/s/0/{digest}.json',
+                     f'publication/records/{digest[:2]}/{digest}', f'publication/segments/{digest[:2]}/{digest}']
+        mutable = ['index.html', 'index.json', 'discover.json', 'discover/ys.json', 'read/ys123_0.json',
+                   'publication/root.json', f'full/{digest}.json', 'pages/' + '0' * 64 + '.json']
+        for relative in immutable + mutable:
+            file = view / relative
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(raw)
+        for relative in immutable + mutable:
+            with self.subTest(path=relative):
+                path = '/ai/' + relative
+                status, headers, body = self.get(path)
+                self.assertEqual((status, body), (200, raw))
+                expected = 'public, max-age=86400, immutable' if relative in immutable else 'no-cache'
+                self.assertEqual(headers['Cache-Control'], expected)
+                self.assertEqual(headers['ETag'], f'"{digest}"')
+                self.assertEqual(self.get(path, headers={'If-None-Match': '*'})[0], 304)
+        target = '/ai/index.json'
+        status, headers, body = self.get(target, headers={'Accept-Encoding': 'gzip'})
+        encoded_tag = f'"{sha256(body).hexdigest()}"'
+        self.assertEqual((status, gzip.decompress(body)), (200, raw))
+        self.assertEqual(headers['ETag'], encoded_tag)
+        self.assertNotEqual(encoded_tag, f'"{digest}"')
+        self.assertEqual(headers['Vary'], 'Accept-Encoding')
+        head = self.get(target, 'HEAD', headers={'Accept-Encoding': 'gzip'})
+        for key in ('ETag', 'Content-Length', 'Content-Encoding', 'Vary', 'Cache-Control'):
+            self.assertEqual(head[1][key], headers[key])
+        self.assertEqual(int(headers['Content-Length']), len(body))
+        self.assertEqual(self.wire_body(target, 'HEAD', ['Accept-Encoding: gzip']), b'')
+        condition = f'"nonmatching, opaque", W/{encoded_tag}'
+        for method in ('GET', 'HEAD'):
+            code, headers, body = self.get(target, method, headers={'Accept-Encoding': 'gzip', 'If-None-Match': condition})
+            self.assertEqual((code, body), (304, b''))
+            self.assertEqual(headers['ETag'], encoded_tag)
+            self.assertEqual(headers['Vary'], 'Accept-Encoding')
+            self.assertEqual(headers['Cache-Control'], 'no-cache')
+            self.assertNotIn('Content-Length', headers)
+            self.assertEqual(self.wire_body(target, method, ['Accept-Encoding: gzip', 'If-None-Match: ' + condition]), b'')
+        self.assertEqual(self.get(target, headers={'If-None-Match': encoded_tag})[0], 200)
+        self.assertEqual(self.get(target, headers={'Accept-Encoding': 'gzip', 'If-None-Match': f'"{digest}"'})[0], 200)
+        (view / 'index.json').write_text('{}')
+        self.assertEqual(self.get(target, headers={'If-None-Match': f'"{digest}"'})[0], 200)
+        status, headers, _ = self.get('/ai/pages/' + '1' * 64 + '.json', headers={'If-None-Match': '*'})
+        self.assertEqual(status, 404)
+        self.assertNotIn('immutable', headers.get('Cache-Control', ''))
 
     def test_aliases(self):
         for path in ['/hello', '/health', '/ready', '/node/info', '/pull?q=' + quote('{"limit":1}')]:
@@ -195,6 +275,15 @@ class WebTests(unittest.TestCase):
         self.node.web = StaticWeb(None, False, {'/publication': self.publication})
         self.assertEqual(self.get('/')[0], 400)
         self.assertEqual(self.get('/publication/root.json')[0], 200)
+        for path in ('/nodes.json', '/api/nodes.json'):
+            get = self.get(path)
+            head = self.get(path, 'HEAD')
+            self.assertEqual((get[0], head[0]), (200, 200))
+            self.assertEqual(head[1]['Content-Type'], get[1]['Content-Type'])
+            self.assertEqual(int(head[1]['Content-Length']), len(get[2]))
+            self.assertEqual(self.wire_body(path, 'HEAD'), b'')
+        self.assertNotEqual(self.get('/api/push', 'HEAD')[0], 200)
+        self.assertEqual(self.wire_body('/api/push', 'HEAD'), b'')
         for value in ['0', 'false', 'no', 'off']:
             self.assertFalse(load_config(environ={'PUNKTO_WEB_ENABLED': value})['web']['enabled'])
         for root in ['relative', str(self.root / 'missing')]:
