@@ -85,6 +85,9 @@ class WebTests(unittest.TestCase):
         self.assertEqual(headers['Cache-Control'], 'public, max-age=86400, immutable')
         self.assertEqual(raw, big)
         self.assertNotIn('Content-Encoding', headers)
+        status, headers, raw = self.get('/lib/vendor.js;v=1')
+        self.assertEqual((status, raw), (200, big))
+        self.assertEqual(headers['Cache-Control'], 'public, max-age=86400, immutable')
         self.assertEqual(self.get('/lib/vendor.css')[1]['Cache-Control'], 'public, max-age=86400, immutable')
         self.assertIn('no-store', self.get('/big.js')[1]['Cache-Control'])
         # Publication mount keeps its existing policy even under a lib-like name.
