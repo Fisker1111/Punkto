@@ -126,3 +126,30 @@ or altered retained objects, and HTTP byte equality of the old objects after a
 successful staged switch. The downloadable CI fixture contains only the
 captured real publication under `ai/`. Serve its extracted parent using the
 same command.
+
+## Native ChatGPT reader acceptance
+
+Use the isolated `punkto-static-ai-preview` fixture from CI on the exact candidate
+commit. On an authorized anonymous staging origin, serve its `ai/` directory
+without an authentication prompt. Keep existing production and staging views
+separate. Record the serving URL and candidate SHA. An owner-only preview can
+show the candidate in a browser but is unsuitable for the native reader test.
+
+In a fresh native ChatGPT reader session, provide only the staging `/ai/` URL
+and ask it to find a nonfeatured message, follow an available reference, and
+give the exact address, signed time, MID and original-record URL. Record the
+documents it requested and any path it resolved from visible text. If link
+metadata is missing, use the displayed relative paths to form exact URLs from
+the page being read. Record path extraction and URL retrieval separately.
+Check the excerpt against the selected record, verify the reference target,
+and confirm the response distinguishes missing snapshot content from geographic
+absence. The original signed record is a raw source object. The readable
+projection supplies the message and the reader can cite its original URL and
+digest.
+
+If the native tool fails, capture the exact URL, UTC window and tool error.
+Run ordinary GET and HEAD controls on the same origin. Correlate with the
+existing ingress logs when available and record whether a request could actually
+be attributed to the tool. A tool error without an origin status and an absent
+record in incomplete logs do not establish which layer failed. Keep the native
+reader gate open until the native session completes the walk.

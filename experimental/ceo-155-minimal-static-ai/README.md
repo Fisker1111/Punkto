@@ -114,6 +114,13 @@ the signed `reply` relation and the same exact h. Missing targets have a `null`
 link, including targets only retained from an older snapshot. Large previews
 link to full JSON for the complete signed references.
 
+Sparse Discover shortcuts include an excerpt from the first record in that
+address’s Read order. Each excerpt carries text provenance, signed time, MID,
+raw SHA-256, truncation status and the original record link. The preview is
+at most 128 Unicode code points. The signed record stays available in full.
+The entrance and key Read links show relative destinations in visible text so
+a reader can recover the path even when link rendering is stripped.
+
 The candidate budgets are 50 entries and 32 KiB JSON, whichever first. Prefixes use standard interval-decoded
 bounds and collapse single-child chains. Counts distinguish MID, raw hash, and h.
 Every count and absence claim is publisher/snapshot scoped. Short XY remains coarse;

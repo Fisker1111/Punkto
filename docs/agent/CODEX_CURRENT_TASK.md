@@ -1,6 +1,6 @@
 # Codex Current Task
 
-Current `/ai` implementation handoff: [CEO-OS #171](https://github.com/Fisker1111/CEO-OS/issues/171).
+Current `/ai` implementation handoff: [CEO-OS #175](https://github.com/Fisker1111/CEO-OS/issues/175).
 The Founder starts GitHub queue work directly. Use that issue for scope, tests,
 review and release gates.
 
