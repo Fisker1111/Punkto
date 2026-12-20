@@ -1,91 +1,28 @@
 # Punkto Agent Instructions
 
-## Project summary
+## Current engineering context — 20 December 2026
 
-Punkto is a PWA/protocol for attaching small signed atoms/punkti to exact real-world 3D points.
+Punkti is an independent open spatial Layer-3 protocol. Punkto is a product above it: a node/reference implementation, public static HTTP reading surface and existing PWA. Preserve frozen spatial-only Punkti v0.6, canonical signed bytes, exact place and time, content-derived identity and independent interoperable operators. `/ai` Discover/Read is static-first; ordinary HTTP GET and linked HTML/JSON should work without required plugins, accounts, SDK or runtime database. Existing MCP is optional compatibility; no new work follows simply from it being deployed.
 
-Core product model:
-- Text = readable/list representation of atoms
-- Map = spatial/3D representation of the same atoms
-- \+ = create/place an atom
-- Settings = identity, network, app/admin/debug
+For authorized project collaborators, read [CEO-OS/CEO.md](https://github.com/Fisker1111/CEO-OS/blob/main/CEO.md), [live issues](https://github.com/Fisker1111/CEO-OS/issues), [TODO](https://github.com/Fisker1111/CEO-OS/blob/main/TODO.md), [review policy](https://github.com/Fisker1111/CEO-OS/blob/main/docs/review-policy.md) and [HERMES.md](https://github.com/Fisker1111/CEO-OS/blob/main/HERMES.md). An independent contributor without access to those project-management files should follow the public protocol specifications, local repository instructions and the clearly scoped issue/maintainer request; do not make private CEO-OS access a runtime or protocol prerequisite.
 
-Current accepted bottom navigation:
+### Current task and roles
 
-```
-Text | Map | + | Settings
-```
+- Founder approves product direction, starts Codex pickup and decides reserved production/protocol/write/release gates.
+- ChatGPT prepares/reviews bounded CEO-OS GitHub issues. Codex is the implementation engineer: inspect live issue/PR and exact refs, implement/test on review branches, independently review exact head and report actual evidence. No unapproved server edits/deployment.
+- The Founder can tell Codex **“Check for new tasks”**: select eligible open `worker:codex` + `status:ready` issue, follow explicit priorities/dependency gates, check evidence before starting, then write precise outcome back. One task by default; no automatic worker dispatch.
+- Hermes is the existing authorized operator for explicitly scoped operational execution. Do not duplicate its active Kanban or use a direct operator execution in parallel. Historical Agent Zero (AZ) instructions below concern Pilot-1, not the current handoff.
+- GitHub CI and exact independent review remain required; use the approved issue's specific test/release contract. A local pass alone is not release acceptance. Founder retains reserved product/production decisions, with ordinary reviewed work subject to CEO-OS policy.
 
-Approximate nav weighting:
-- Text: 35%
-- Map: 35%
-- +: 15%
-- Settings: 15%
+Read [docs/agent/CODEX_CURRENT_TASK.md](docs/agent/CODEX_CURRENT_TASK.md) for the current /ai pointer and the historical Pilot-1 hold. A historical HOLD under the Pilot-1 section applies to that old branch/task and does not cancel separately approved current GitHub issues. Conversely a current issue does not authorize resuming Pilot-1. Confirm actual live labels, prior implementation/PR, review and production receipts before working; stop at named blockers. Preserve old branch/task history. Do not reopen closed work or deploy a different candidate using an old GO.
 
-> **Next styling-only PR** (no behavior/protocol/backend changes) must follow `PUNKTO_UI_PRINCIPLES.md`:
-> dark/glass unification · one nav bubble (docks bottom on mobile, left on desktop) · no hamburger · map control clustering · staged Create sheet.
+### Static /ai and deployment safety
 
----
+Read [docs/static-ai-publication.md](docs/static-ai-publication.md) before generating, changing or switching a serving view. Keep the public view bounded and portable; use verified source records, relative linked navigation and honest snapshot coverage. Preserve all issued immutable URLs byte-identically across activation and rollback; capture the actual live state and retained inventory, prove the candidate and rollback union in isolation, verify immutable image and exact source identity, and use the approved guard. No raw serving symlink flip, no first-publication mode over an existing current view, no unrelated DNS/TLS/WAF/Cloudflare/write/key change. An operator must have explicit scoped production authority, a reviewed packet and a safe rollback. Never bypass SSH permission/host-key checks. Ordinary HTTP success is not a native ChatGPT pass or proof of global completeness; distinguish source merge, image readiness, production cutover and independent client acceptance in receipts.
 
-## Team roles
+### Existing PWA / historical Pilot-1 context
 
-| Role | Owns |
-|---|---|
-| **ChatGPT** | Product direction, architecture, implementation task contract, exact-SHA review, PR review text, deployment authorization |
-| **Codex** | **Primary implementation engineer** — reads `docs/agent/CODEX_CURRENT_TASK.md`, edits code, runs tests, commits focused changes, pushes the requested branch, reports exact SHA; never deploys |
-| **GitHub CI** | Exact-commit automated validation. `Pilot CI / PWA validation` is the hard pre-deploy gate for Pilot_1 |
-| **AZ (Agent Zero)** | **Deployment / operations engineer** — fetch/export only reviewed SHAs, test1/node deployment, Docker, Caddy, relay/runtime operations, live verification, logs, rollback, OPS/security; does not redesign or normally edit product code |
-| **Human** | Final decisions, direction overrides, manual UX/field acceptance |
-
-### Required workflow
-
-The normal Pilot_1 path is:
-
-```text
-Human + ChatGPT
-      ↓
-ChatGPT writes CODEX_CURRENT_TASK.md
-      ↓
-Codex implements + tests + commits + pushes
-      ↓
-GitHub CI validates the exact pushed SHA
-      ↓
-ChatGPT reviews the exact SHA
-      ↓
-AZ deploys only the explicitly approved SHA
-      ↓
-Human accepts/rejects the live product
-```
-
-Rules:
-
-- **Git is the handoff layer.** Do not use prose reports as a substitute for inspecting the committed object.
-- **No deploy from a red or missing Pilot CI PWA validation check.**
-- AZ may make an application-code hotfix only when explicitly instructed for an incident. The fix must still be committed/pushed and pass the same review/CI path before normal deployment continues.
-- Codex does not deploy, edit server state, or independently change product direction.
-- ChatGPT does not approve deployment based only on an agent's local working-tree test; review the exact Git SHA.
-- Human manual testing remains the final product acceptance gate.
-
----
-
-## Codex task handoff
-
-Canonical task file:
-
-`docs/agent/CODEX_CURRENT_TASK.md`
-
-- `Status: HOLD` means no implementation work is authorized.
-- An active task must define goal, base, scope, exclusions, acceptance criteria, checks, commit expectation, and stop condition.
-- Codex must read this file and `AGENTS.md` before editing.
-- Codex must stop after the scoped commit is pushed and the exact SHA is reported.
-
-Windows launcher:
-
-```powershell
-.\punkto-codex.ps1
-```
-
-The launcher refuses to run over a dirty working tree, updates `pilot-1` with `--ff-only`, reads the canonical task file, and launches local Codex only when the task is active.
+The accepted historical PWA product model is Text (readable atoms), Map (spatial/3D), + (create/place), Settings (identity/network/app/admin). Navigation was `Text | Map | + | Settings` with approximate weights 35/35/15/15. On specifically approved legacy styling work consult `PUNKTO_UI_PRINCIPLES.md` (dark/glass unification, one nav bubble, no hamburger, clustered map controls, staged Create sheet). Do not use this as authority to start PWA redesign or resurrect the old Pilot workflow. The legacy Windows `punkto-codex.ps1` launcher belongs to that workflow, not the current manual CEO-OS queue.
 
 ---
 
@@ -124,7 +61,7 @@ The launcher refuses to run over a dirty working tree, updates `pilot-1` with `-
 
 ---
 
-## Required checks
+## Historical PWA/Pilot checks (retain when relevant)
 
 Before committing PWA changes, run when relevant:
 
@@ -139,7 +76,7 @@ node --check pwa/sw.js
 node --input-type=module --check < pwa/app.js
 ```
 
-All must exit 0 before committing. GitHub Pilot CI repeats these checks against the exact pushed SHA.
+All relevant checks must exit 0 before committing; use the current issue and exact required CI workflows. Historical Pilot CI repeats these checks against the pushed SHA.
 
 Relay regression suite:
 
@@ -147,11 +84,11 @@ Relay regression suite:
 python3 relay/test_relay.py
 ```
 
-The relay suite currently has known pre-existing baseline failures. `Pilot CI / Relay regression report` is therefore informational until that debt is repaired; any relay/protocol change still requires explicit review of the relay failures before approval.
+Historical Pilot-1 notes recorded pre-existing relay failures and an informational regression report; do not assume that is the current baseline or a waiver of required tests. Verify current checks and blocker evidence for any relay/protocol change.
 
 ---
 
-## Manual browser checklist
+## Historical PWA manual browser checklist
 
 - Fresh InPrivate or `reset.html`
 - Confirm console hard marker matches commit
@@ -170,9 +107,9 @@ The relay suite currently has known pre-existing baseline failures. `Pilot CI / 
 
 ---
 
-## Deployment (AZ role)
+## Historical Pilot deployment checklist — not current production authority
 
-See `DEPLOYMENT_CHECKLIST.md` for full deploy procedure.
+Historical Pilot reference: `DEPLOYMENT_CHECKLIST.md`. Current production requires the approved exact release packet, operator scope and static-view runbook above. The old AZ role is historical.
 
 Pilot rule:
 
@@ -185,7 +122,7 @@ Pilot rule:
 
 Production nodes remain separate from test1. Never make node1/node2 the first integration test for an unaccepted Pilot slice.
 
-Quick production reference after an approved image build:
+Historical compose example only (not authorization or the current /ai release procedure):
 
 ```bash
 docker compose pull && docker compose up -d --force-recreate
@@ -195,7 +132,7 @@ Always verify with hard marker and `docker compose ps`.
 
 ---
 
-## Cursor Cloud specific instructions
+## Legacy local development notes (verify against current source)
 
 Two runnable services; no build step, no Docker needed for local dev. Python deps (`requests`, `PyYAML`, `cryptography`) are installed by the startup update script.
 
@@ -213,7 +150,7 @@ Two runnable services; no build step, no Docker needed for local dev. Python dep
 
 ### PWA (vanilla JS static files, `pwa/`)
 - No bundler/npm; dependencies are vendored in `pwa/lib/` and `pwa/nacl.min.js`. Serve the directory statically (e.g. `python3 -m http.server 8080` from `pwa/`). Map tiles and the no-relay fallback (`node1/node2.punkto.xyz`) require internet.
-- Non-obvious: the PWA targets its relay at `window.location.origin` (`NODE_URL` in `app.js`), and **create-atom posts to the relay first and only stores locally on success** (`submitAtomFromModal`). A plain static server on `:8080` has no `/atom` endpoint, so the create flow silently falls back to the production seed nodes. To exercise create end-to-end against a *local* relay, serve the PWA behind a front that also reverse-proxies the relay API paths (`/atom`, `/latest`, `/feed`, `/info`, `/node`, `/health`, `/status`) to the relay on `:8000`, so they share one origin (this is what production Caddy does).
+- Non-obvious: the PWA targets its relay at `window.location.origin` (`NODE_URL` in `app.js`), and **create-atom posts to the relay first and only stores locally on success** (`submitAtomFromModal`). A plain static server on `:8080` has no `/atom` endpoint, so the create flow silently falls back to the production seed nodes. Never trigger production fallback writes while testing. Confirm all endpoints are isolated and public writes cannot occur without explicit authorization. To exercise create end-to-end against a *local* relay, serve the PWA behind a front that also reverse-proxies the relay API paths (`/atom`, `/latest`, `/feed`, `/info`, `/node`, `/health`, `/status`) to the relay on `:8000`, so they share one origin (this is what production Caddy does).
 
 ### Quick checks
 - PWA JS syntax: the checks under "Required checks" above.
