@@ -24,7 +24,7 @@ const style=':root{color-scheme:dark}body{max-width:60rem;margin:2rem auto;paddi
 export const document=(title,body)=>`<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Read signed spatial atoms with ordinary HTTP."><title>${e(title)}</title><style>${style}</style></head><body><main>${body}</main></body></html>\n`;
 const link=(href,label)=>`<a href="${e(href)}">${e(label)}</a>`;
 const visibleLink = (href, label) => `${link(href, label)} <code>${e(href)}</code>`;
-const formats = (entry, label) => `${link(entry.html, `${label} (HTML)`)} · ${link(entry.href, `${label} (JSON)`)}`;
+const formats = (entry, label) => `${visibleLink(entry.html, `${label} (HTML)`)} · ${visibleLink(entry.href, `${label} (JSON)`)}`;
 
 const recordPath = sha256 => `../publication/records/${sha256.slice(0,2)}/${sha256}`;
 const textLabel = source => source === 'x.text' ? 'Text from x.text' : 'Text from x';
@@ -51,7 +51,7 @@ function renderShortcut(read) {
   const preview = read.excerpt;
   const { text, note } = htmlText(preview.text);
   const quote = preview.text === '' ? '<p>No text in this message.</p>' : `<pre><code>${text}</code></pre>`;
-  return `<li>${visibleLink(read.html, `Read ${read.h} (HTML)`)} · ${link(read.href, `Read ${read.h} (JSON)`)}<p>Excerpt · ${textLabel(preview.text_source)}${preview.truncated ? ' · Truncated' : ''}${note}</p>${quote}<p>Signed time <code>t=${e(preview.t)}</code> · ${link(preview.original_R, 'Source record (R)')}</p></li>`;
+  return `<li>${formats(read, `Read ${read.h}`)}<p>Excerpt · ${textLabel(preview.text_source)}${preview.truncated ? ' · Truncated' : ''}${note}</p>${quote}<p>Signed time <code>t=${e(preview.t)}</code> · MID <code>${e(preview.mid)}</code> · SHA-256 <code>${e(preview.sha256)}</code><br>${visibleLink(preview.original_R, 'Source record (R)')}</p></li>`;
 }
 
 function renderDiscoverEntry(entry) {
@@ -74,7 +74,7 @@ function renderRecord(entry, localRecords) {
   }).join('');
   const references = refs ? `<p>Signed references</p><ul>${refs}</ul>` : '';
   const { text, note } = htmlText(entry.text);
-  return `<article id="${localRecords.get(entry.full_content)}"><h2>Signed time <code>t=${e(entry.t)}</code>${utc}</h2><p>${textLabel(entry.text_source)}${entry.preview ? ' · Preview' : ''}${note}</p><pre><code>${text}</code></pre>${references}<p>Source <code>h=${e(entry.h)}</code> · MID <code>${e(entry.mid)}</code> · SHA-256 <code>${e(entry.sha256)}</code><br>${link(entry.full_content, 'Full atom JSON (exact x and refs)')} · ${visibleLink(entry.original_R, 'Original signed record (R)')}</p></article>`;
+  return `<article id="${localRecords.get(entry.full_content)}"><h2>Signed time <code>t=${e(entry.t)}</code>${utc}</h2><p>${textLabel(entry.text_source)}${entry.preview ? ' · Preview' : ''}${note}</p><pre><code>${text}</code></pre>${references}<p>Source <code>h=${e(entry.h)}</code> · MID <code>${e(entry.mid)}</code> · SHA-256 <code>${e(entry.sha256)}</code><br>${visibleLink(entry.full_content, 'Full atom JSON (exact x and refs)')} · ${visibleLink(entry.original_R, 'Original signed record (R)')}</p></article>`;
 }
 
 export function render(model) {
@@ -91,11 +91,11 @@ export function render(model) {
     entries = model.entries.map(renderDiscoverEntry).join('');
     context = `${model.entries.length ? 'Explore occupied prefixes in this snapshot.' : 'No occupied prefixes in this snapshot.'} Bounds describe indexed cells. A missing file signals incomplete availability.`;
   }
-  const nav = [link(model.catalog, 'Current snapshot catalog (JSON)')];
+  const nav = [visibleLink(model.catalog, 'Current snapshot catalog (JSON)')];
   const canGoBack = model.h || model.prefix || model.page > 1;
-  if (canGoBack) nav.push(link(model.broader_html, 'Back to Earth Discover'));
+  if (canGoBack) nav.push(visibleLink(model.broader_html, 'Back to Earth Discover'));
   if (model.next) nav.push(formats({ html: model.next_html, href: model.next }, 'Next page'));
-  const scope = 'Derived snapshot view. Keep your starting catalog when following saved pages. Signature verification establishes key authorship only.';
+  const scope = 'Paths are relative to this page. Keep your starting catalog when following saved pages. Signature verification establishes key authorship only.';
   return document(heading, `<h1>${e(heading)}</h1><p>${context}</p>${entries}<nav>${nav.join(' · ')}</nav><p>${scope}${canGoBack ? ' Earth Discover opens the current snapshot.' : ''}</p>`);
 }
 export function entrance(records, root, generatedAt) {

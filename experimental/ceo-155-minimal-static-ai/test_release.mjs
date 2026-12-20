@@ -52,6 +52,13 @@ try {
     if (acceptType) assert.ok(response.headers.get('content-type').includes(acceptType));
     return response;
   };
+  // Model the reader retaining visible text while dropping anchor destinations.
+  const visiblePath = (html, expected) => {
+    const text = html.replace(/<[^>]+>/g, ' ');
+    const destination = text.split(/\s+/).find(token => token === expected);
+    assert.ok(destination, `missing visible path ${expected}`);
+    return destination;
+  };
   const landing = await get(origin + '/ai', 'text/html');
   assert.equal(landing.url, origin + '/ai/');
   const html = await landing.text();
@@ -74,7 +81,7 @@ try {
   assert.ok(!html.includes(shortcut.h), 'shortcut must reach a message outside the featured entrance');
   assert.match(shortcut.href, /^pages\/[a-f0-9]{64}\.json$/);
   assert.match(shortcut.html, /^html\/[a-f0-9]{64}\.html$/);
-  const shortcutURL = new URL(shortcut.href, discoverURL);
+  const shortcutURL = new URL(visiblePath(discoverHTML, shortcut.href), discoverHTMLURL);
   const exact = await (await get(shortcutURL, 'application/json')).json();
   assert.equal(exact.kind, 'Read');
   assert.equal(exact.h, shortcut.h);
@@ -82,6 +89,8 @@ try {
   assert.deepEqual(shortcut.excerpt, { text: message.text, text_source: message.text_source,
     truncated: false, t: message.t, mid: message.mid, sha256: message.sha256,
     original_R: new URL(message.original_R, shortcutURL).pathname.split('/ai/')[1] });
+  assert.ok(discoverHTML.includes(`MID <code>${message.mid}</code> · SHA-256 <code>${message.sha256}</code>`));
+  visiblePath(discoverHTML, shortcut.excerpt.original_R);
   const fullMessage = await (await get(new URL(message.full_content, shortcutURL), 'application/json')).json();
   assert.deepEqual(fullMessage, message.atom);
   const rawMessage = new Uint8Array(await (await get(new URL(message.original_R, shortcutURL))).arrayBuffer());
@@ -91,12 +100,14 @@ try {
   assert.equal(readLink?.[1], shortcut.html);
   const sparseExplore = discoverHTML.indexOf('Explore cell ys (HTML)');
   assert.ok(sparseExplore > readLink.index, 'show the direct Read before the broader Explore link');
-  const readHTMLURL = new URL(readLink[1], discoverHTMLURL);
+  const readHTMLURL = new URL(visiblePath(discoverHTML, readLink[1]), discoverHTMLURL);
   const readHTML = await (await get(readHTMLURL, 'text/html')).text();
   assert.equal(readHTML.split(message.text).length, 2, 'the message is rendered exactly once');
   assert.ok(readHTML.includes(`t=${message.t}`));
   assert.match(readHTML, /Full atom JSON \(exact x and refs\)/);
   assert.match(readHTML, /Original signed record/);
+  visiblePath(readHTML, message.full_content);
+  visiblePath(readHTML, message.original_R);
   for (const value of [`h=${exact.h}`, message.mid, message.sha256]) assert.ok(readHTML.includes(`<code>${value}</code>`));
   assert.ok(!readHTML.includes(path.basename(readHTMLURL.pathname)));
   assert.ok(!readHTML.includes(path.basename(shortcutURL.pathname)));
@@ -105,10 +116,14 @@ try {
   assert.equal(await (await get(new URL(back[1], readHTMLURL), 'text/html')).text(), discoverHTML);
   const region = discover.entries.find(row => row.prefix === 'u3');
   assert.ok(region);
-  let link = new URL(region.href, discoverURL);
+  visiblePath(discoverHTML, region.html);
+  let link = new URL(visiblePath(discoverHTML, region.href), discoverHTMLURL);
   let page = await (await get(link)).json();
   while (page.kind !== 'Read') {
-    link = new URL(page.entries[0].href, link);
+    const branchHTMLURL = new URL(page.html, link);
+    const branchHTML = await (await get(branchHTMLURL, 'text/html')).text();
+    visiblePath(branchHTML, page.entries[0].html);
+    link = new URL(visiblePath(branchHTML, page.entries[0].href), branchHTMLURL);
     page = await (await get(link)).json();
   }
   assert.ok(page.h.startsWith('u3'), 'branch read must stay outside the featured location');
@@ -200,6 +215,8 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
   const fragment = `record-${targetNumber}`;
   assert.equal(visible.split(`id="${fragment}"`).length, 2);
   assert.match(visible, new RegExp(`href="#${fragment}">Reply to`));
+  visiblePath(visible, `#${fragment}`);
+  visiblePath(visible, `../full/${remote.sha256}.json`);
   assert.ok(visible.includes(`href="../full/${remote.sha256}.json">Reference`));
   assert.match(visible, /Unavailable in this snapshot/);
   assert.ok(visible.includes('Local reply &lt;em&gt;😀&lt;/em&gt;'));
@@ -226,6 +243,8 @@ assert validate_static_view(get_http, url, get_http(url).decode())['record_count
   const fullPreview = await (await get(new URL(previewEntry.full_content, remoteRead))).json();
   assert.deepEqual(fullPreview, carrier.decodeRecord(preview.record).atom);
   assert.ok(pageOne.next);
+  visiblePath(visible, pageOne.next);
+  visiblePath(visible, pageOne.next_html);
   const nextURL = new URL(pageOne.next, syntheticRead);
   const nextBytes = await (await get(nextURL)).text();
   const ordered = [...pageOne.entries];

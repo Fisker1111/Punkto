@@ -138,9 +138,14 @@ show the candidate in a browser but is unsuitable for the native reader test.
 In a fresh native ChatGPT reader session, provide only the staging `/ai/` URL
 and ask it to find a nonfeatured message, follow an available reference, and
 give the exact address, signed time, MID and original-record URL. Record the
-documents it requested and any path it resolved from visible text. Check the
-quoted excerpt against the selected record, the reference target, and whether
-the response distinguishes missing snapshot content from geographic absence.
+documents it requested and any path it resolved from visible text. If link
+metadata is missing, use the displayed relative paths to form exact URLs from
+the page being read. Record path extraction and URL retrieval separately.
+Check the excerpt against the selected record, verify the reference target,
+and confirm the response distinguishes missing snapshot content from geographic
+absence. The original signed record is a raw source object. The readable
+projection supplies the message and the reader can cite its original URL and
+digest.
 
 If the native tool fails, capture the exact URL, UTC window and tool error.
 Run ordinary GET and HEAD controls on the same origin. Correlate with the
