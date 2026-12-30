@@ -2,8 +2,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lstat,readFile,readdir,stat } from 'node:fs/promises';
 import { assert,sha,json } from './common.mjs';
-export const retainedTrees = ['pages', 'html', 'full', 'publication'];
-export const urlKeys = new Set(['href','html','next','next_html','full_content','original_R','catalog','broader','broader_html','entrance','discover','immutable_discover']);
+export const retainedTrees = ['pages', 'html', 'full', 'publication', 'clients', 'replies'];
+export const urlKeys = new Set(['href','html','latest','latest_html','reply','reply_json','client','thread','parent_html','next','next_html','full_content','original_R','catalog','broader','broader_html','entrance','discover','immutable_discover']);
 
 export async function inventory(dir, { retainedOnly = false } = {}) {
   const result = Object.create(null);
@@ -47,6 +47,8 @@ export async function verify(dir, { retainFrom } = {}) {
   }
   for(const [name,info] of Object.entries(files)){
     if(name.startsWith('publication/')||name.startsWith('full/'))continue;
+    if(name.startsWith('replies/'))assert.equal(name,"replies/"+info.sha256+".json");
+    if(name.startsWith('clients/'))assert.equal(name,"clients/"+info.sha256+".mjs");
     if(name.endsWith('.html')) {
       const raw=await readFile(path.join(dir,name),'utf8');
       assert.ok(!/<script\b|<img\b|<iframe\b|<[^>]*\son\w+=/i.test(raw));
