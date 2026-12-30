@@ -1,6 +1,6 @@
 # Publish the static Punkto AI reading view
 
-The Punkto image serves an operator-prepared Discover and Read generation at
+The Punkto image serves an operator-prepared Latest, Discover and Read generation at
 `/ai/`. With a generation present, `/ai` redirects to `/ai/` so every relative
 link works. The image ships the short fallback entrance and the existing
 bootstrap guide. The fallback stays available until a complete view exists.
@@ -20,6 +20,7 @@ readable local Punkti publication directory and substitute the reviewed
 ```sh
 node experimental/ceo-155-minimal-static-ai/publish.mjs \
   --publication ./data/publication \
+  --origin https://node.example \
   --out ./data/ai-views/current \
   --expect-head <reviewed-head>
 ```
@@ -27,7 +28,7 @@ node experimental/ceo-155-minimal-static-ai/publish.mjs \
 The root is read once. The publisher checks the requested head, manifest,
 shards and signed records. It uses the served `current` target as the source
 for retained files and checks every retained path and SHA-256 before atomically
-replacing `current`. This check covers `pages/`, `html/`, `full/` and immutable
+replacing `current`. This check covers `pages/`, `html/`, `full/`, `replies/`, `clients/` and immutable
 objects under `publication/`, including carried-forward files outside the new
 snapshot. The catalog, convenience routes and `publication/root.json` can
 advance. If the live root advances after the initial read, this run still
@@ -74,31 +75,129 @@ since staging was seeded, prepare again from the new active generation. Route
 all serving path changes through the publisher so its lock and retention check
 apply.
 
-## Freshness, retention and rollback
+## Automatic refresh (opt in)
 
-Use one scheduled or deliberate refresh after a source head has become
-available. Compare `/ai/index.json` with the publisher's live
-`/publication/root.json` to detect lag. The generated page shows the source
-head, sequence and generation time. A plain static host reports its pinned
-snapshot and cannot measure whether another server has advanced.
+Run a separate process beside the canonical local publication. Use a reviewed
+checkout with Node.js 22+ and the existing mount. Grant read access to the
+publication and write access only to the views directory. No keys, network,
+node database access or changes to submission permissions are needed. Leave
+other node jobs alone. Substitute your canonical public HTTPS origin without
+a path or trailing slash. Loopback HTTP works for local tests.
 
-Old immutable page and source-object URLs are carried forward. Keep at least
-the current and previous complete generation directories and their source
-snapshots. To roll back, run the same publisher against the previous source and
-head into the **current** output path. This preserves issued continuations
-from both versions. Directly repointing the active symlink can strand clients
-holding links first published by a newer build.
+First rehearse with **copies** of the complete publication history and active
+generation, including objects carried from previous releases. Use an isolated
+managed output as described above. For a new host, bootstrap once with
+`publish.mjs --first-publication`. The automatic job never initializes a
+missing output. An existing dated catalog can be upgraded in place even at
+an unchanged head. The following commands **write** to the named output.
 
-Old generation directories can be archived once no operator uses them, but the
-active view's carried-forward object tree still grows. Budget at least 1 GB of
-working space for a 2,048-address pilot, measure each run, and begin with one
-deliberate refresh per day or less. This is a conservative starting point for
-this experiment. Earlier sparse fixture generation wrote 37,199 files, 63.1 MB
-of bodies and 245.5 MB allocated in 281.8 seconds. The existing generator
-revalidates every signed record on each run. Reuse preserves URLs and limits
-changed bytes. It does not avoid validation or rendering. Keep the immutable
-objects required by the agreed retention window. Schedule any fresh object
-tree only after that window has expired. This version has no automatic pruning.
+```sh
+E=experimental/ceo-155-minimal-static-ai
+node "$E/refresh.mjs" --publication ./data/publication \
+  --out ./data/ai-views/current --origin https://node.example --once
+
+# After review, supervise this foreground command as one unprivileged process.
+node "$E/refresh.mjs" --publication ./data/publication \
+  --out ./data/ai-views/current --origin https://node.example \
+  --interval 30 --warn-after 120 --min-free-mib 64
+```
+
+Startup and each interval compare the local root, served catalog and pinned
+root by full sequence and digest. An unchanged poll checks the Latest source
+and serving files without scanning records. Changes between polls coalesce.
+Changed heads require the original append-only manifest and shard history
+back to sequence one. The job checks ancestry, validates all current records
+and runs the protocol reader against captured bytes, including any packs.
+It uses the same lock, verified staging and atomic switch as the manual
+publisher. A moving source before the switch discards staging. A second
+check follows the switch. At most two attempts run per poll. Further changes
+or failures wait for the next interval. No automatic pruning or lock breaking.
+
+Collect one JSON line per poll. Check `outcome`, `phase` and `hint` on errors.
+Compare `source` and `served`, `lag_seq`, `generated_at`, `last_successful_check`,
+`runtime_ms` and `lag_or_unconfirmed_seconds`. Null means unknown.
+`warning: true` indicates sustained lag or inability to confirm health in
+the running process. Restart resets the timer. Monitor missing logs externally
+as well. Alert if no successful check for two minutes or if externally fetched
+`/ai/index.json` still trails a stable `/publication/root.json` after five
+minutes. A 30-second interval gives time for generation and revalidation.
+`--once` exits nonzero on errors. Inspect the lock, permissions, source
+integrity, free space and inodes before recovery. Never repair by deleting
+retained objects or editing publication history.
+
+### Pilot cost and limits
+
+A local Node 24 replay from the previous 15-record generator to 19 records
+took 2.02–3.21 s, checked 178 retained objects and allocated 2,420,736 bytes for
+the resulting tree. Unchanged checks took 9–50 ms. A loopback signed burst
+with a one-second interval reached revalidated HTML and JSON in 1.56–1.98 s.
+These are sample measurements without an external CDN. They do not predict
+a large installation. A separate 2,048-address synthetic export took about
+108 s just for generation and used about 247 MiB, before a second retained
+generation, automatic protocol checks and final verification. Rehearse at
+your scale. Budget at least 1 GiB for that fixture and monitor growth.
+`free_bytes` and `free_inodes` are preflight figures. `allocated_bytes` is
+the last completed generation measured in this process. The reserve check
+sets a minimum free space threshold. Estimate staging capacity separately. Full validation and historical indexing
+run only on changes. Existing generations accumulate on disk.
+
+### Disable and rollback
+
+Stop the supervisor and send SIGTERM. Let any active poll finish and verify
+the lock has cleared. The last generation remains readable with the worker
+stopped. Preserve the previous source, correct origin, complete generation
+and current retention set. To roll back, run the **current guarded publisher**
+on a trusted saved source directory at the old head, targeting the actual
+serving output. Never change the live publication root or repoint the serving
+symlink directly.
+
+```sh
+node experimental/ceo-155-minimal-static-ai/publish.mjs \
+  --publication ./saved/previous-publication --origin https://node.example \
+  --out ./data/ai-views/current --expect-head <previous-head>
+```
+
+Compare every previously issued immutable path and byte digest before and
+after rollback. Confirm the old head through HTTP, keep the worker disabled
+until the newer source is approved again and retain complete backups. A
+prepared rollback candidate lacking newer immutable files must be rejected.
+An isolated one-shot export with only a tip can still serve messages, but
+labels chronology unavailable and uses deterministic digest order.
+
+### Visitor and ingress checks
+
+Start at `/ai/`. Follow **Latest conversations** or copy the visible absolute
+URL. The bundled server serves `/ai/latest` as `/ai/latest.html`. Configure
+the same alias on other HTTP hosts if needed. The portable links always use
+the HTML file and `latest.json`. Continue via Older conversations or the exact
+address. Lists are mutable across updates. Pin the source head when comparing
+pages. Reply groups follow same-address signed parent links. Date claims
+never determine the order. The signer is a public key. Names are self-reported.
+
+Open **Full message and Reply**. Read the parent, destination and public
+visibility. Copy the unsent draft when posting is unavailable. The served
+client embeds the repository's existing signing and reading modules. Review
+and verify the download before running the displayed command. The message
+comes from standard input. The client uses a disposable local key and
+requires a verified parent, explicit send flag, and matching same-origin
+`/publication` and `/submit` advertised in `/nodes.json`. It never follows
+redirects or retries a POST. Save the pre-POST MID and digest printed on
+stderr. An ambiguous response requires a read-only recheck. Acceptance and
+a fresh verified publication read are reported separately. A static mirror
+needs no writer to serve the guide. It does need a configured live origin
+for working absolute links and submission. No test posts to public nodes.
+
+Rehearse from a clean checkout with Python 3, PyYAML, cryptography and Node
+22+. The round trip binds loopback and uses disposable keys. Test in a
+temporary copy if running the extended projection suite, which writes evidence.
+
+```sh
+E=experimental/ceo-155-minimal-static-ai
+python3 "$E/test_refresh.py"
+node "$E/test_release.mjs"
+node "$E/extra_checks.mjs"
+node "$E/test_projection_safety.mjs"
+```
 
 The bundled handler revalidates mutable entrances, catalogs, aliases, full-atom
 JSON and the copied publication root. Successful byte-addressed files under

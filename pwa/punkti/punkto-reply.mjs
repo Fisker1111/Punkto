@@ -5,6 +5,9 @@ import path from 'node:path';
 
 globalThis.crypto ??= webcrypto;
 
+// The static publisher embeds a closed set of local modules in its disposable client.
+const embedded = null;
+
 function httpURL(value, origin) {
   let url;
   try { url = new URL(value, origin); } catch { throw new Error('URL must be HTTP(S) without credentials'); }
@@ -17,7 +20,7 @@ function httpURL(value, origin) {
 function argumentsFor(args) {
   const [action, ...rest] = args;
   if (!['read', 'reply', 'post'].includes(action)) throw new Error('command must be read, reply or post');
-  const allowed = new Set(['origin', ...(action === 'read' ? ['limit'] : ['key-file']),
+  const allowed = new Set(['origin', ...(embedded && action === 'reply' ? ['expect-h', 'expect-sha', 'send'] : []), ...(action === 'read' ? ['limit'] : ['key-file']),
     ...(action === 'post' ? ['h', 'lat', 'lon', 'height'] : [])]);
   const options = {}, positional = [];
   for (let i = 0; i < rest.length; i++) {
@@ -42,6 +45,10 @@ async function loadModules(origin, request) {
   const urls = {}, modules = {};
   const dataURL = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
   const source = async name => {
+    if (embedded) {
+      if (!Object.hasOwn(embedded, name)) throw new Error();
+      return embedded[name];
+    }
     const response = await request(new URL(name, origin).href);
     if (!response.ok) throw new Error();
     return response.text();
@@ -105,6 +112,15 @@ async function localIdentity(filename) {
 async function run(args) {
   const { action, options, positional } = argumentsFor(args);
   const origin = new URL(httpURL(options.origin ?? process.env.PUNKTO_ORIGIN ?? 'https://punkto.xyz')).origin;
+  if (embedded) {
+    if (origin !== options.origin || (!origin.startsWith('https:') && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname))) {
+      throw new Error('an explicit HTTPS origin is required (HTTP permitted on loopback)');
+    }
+    if (action !== 'read' && (action !== 'reply' || options['key-file'] || !options['expect-h'] ||
+        !options['expect-sha'] || positional[1] !== '-' || options.send !== 'yes')) {
+      throw new Error('use the exact Reply command with --send yes and a message on standard input');
+    }
+  }
   const request = (address, init = {}) => fetch(httpURL(address, origin), {
     ...init, redirect: 'error', signal: AbortSignal.timeout(10000),
   });
@@ -125,6 +141,10 @@ async function run(args) {
   const own = node => new URL(node.base).origin === origin;
   const readNode = nodes.find(own) ?? nodes[0];
   const writeNode = nodes.find(node => own(node) && node.submit) ?? nodes.find(node => node.submit);
+  if (embedded && (readNode.publication !== origin + '/publication' || !own(readNode) ||
+      (action !== 'read' && (writeNode !== readNode || writeNode.submit !== origin + '/submit')))) {
+    throw new Error('same-origin publication and selected submission endpoint required');
+  }
   if (action !== 'read' && !writeNode) throw new Error('selected node does not accept writes (no submit entry)');
   const modules = await loadModules(origin, request);
   const { State, VERSION, b64, encodeRecord } = modules['carrier.js'];
@@ -137,10 +157,10 @@ async function run(args) {
   if (action === 'read') {
     const publication = await read(readNode);
     return { ok: true, publication: { head: publication.head, seq: publication.seq },
-      records: publication.valid_records.slice(0, options.limit === undefined ? Infinity : Number(options.limit)).map(({ mid, h, atom, state }) => {
+      records: publication.valid_records.slice(0, options.limit === undefined ? Infinity : Number(options.limit)).map(({ mid, h, atom, state, sha256 }) => {
         let text = atom.x;
         try { text = JSON.parse(atom.x).text ?? atom.x; } catch {}
-        return { mid, h, text, state };
+        return { mid, h, text, state, ...(embedded ? { sha256 } : {}) };
       }) };
   }
   let h, parent = null;
@@ -149,7 +169,31 @@ async function run(args) {
     const record = [...publication.records, ...publication.quarantined].find(record => record.mid === positional[0]);
     if (!record) throw new Error('parent MID not found in the publication; discover it with read');
     if (record.state !== State.VALID) throw new Error(`parent record is not signature-verified (state=${record.state})`);
+    if (options['expect-h'] && record.h !== options['expect-h']) throw new Error('unexpected parent address');
     h = record.h;
+    if (embedded) {
+      // The reader deduplicates by MID. Verify the selected raw variant as well.
+      const sha = options['expect-sha'];
+      if (!/^[a-f0-9]{64}$/.test(sha)) throw new Error('invalid parent digest');
+      if (record.sha256 !== sha) {
+        const response = await request(readNode.publication + '/records/' + sha.slice(0, 2) + '/' + sha);
+        if (!response.ok) throw new Error('parent variant unavailable');
+        const raw = new Uint8Array(await response.arrayBuffer());
+        const carrier = modules['carrier.js'];
+        const result = await carrier.validate(raw);
+        if (result.state !== State.VALID || result.address !== record.mid || result.h !== h ||
+            await carrier.sha256Hex(raw) !== sha) throw new Error('parent variant mismatch');
+      }
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of process.stdin) {
+        size += chunk.length;
+        if (size > 65536) throw new Error('message too large');
+        chunks.push(chunk);
+      }
+      positional[1] = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
+      if (!positional[1].trim()) throw new Error('empty reply');
+    }
     parent = { mid: record.mid, h, verified: true };
   } else {
     const coords = ['lat', 'lon', 'height'];
@@ -167,13 +211,33 @@ async function run(args) {
     }
   }
   const identity = await localIdentity(options['key-file']);
+  let receipt = 'uncertain';
   const client = modules['submit.js'].createSubmitClient({ baseUrl: writeNode.base, identity,
-    fetchImpl: (_url, init) => request(writeNode.submit, init) });
+    fetchImpl: async (_url, init) => {
+      const response = await request(writeNode.submit, init);
+      if (embedded) {
+        if ([400, 401, 403, 413, 422, 429].includes(response.status)) receipt = 'rejected';
+        if (response.status === 200) {
+          const body = await response.clone().json();
+          const item = body?.results?.[0];
+          if (Array.isArray(body?.results) && body.results.length === 1 && item?.address === encoded.address &&
+              item.sha256 === encoded.sha256 && item.state === State.VALID &&
+              (item.admitted === true || item.duplicate === true)) receipt = 'accepted';
+        }
+      }
+      return response;
+    } });
   const atom = { v: VERSION, t: Date.now(), h,
     x: JSON.stringify({ text: positional[action === 'reply' ? 1 : 0] }), alg: 'ed25519',
     refs: parent ? [{ target: parent.mid, rel: 'reply' }] : [], ext: '' };
   const encoded = await encodeRecord(atom, identity.secretKey);
+  if (embedded) console.error(JSON.stringify({before_post: true, mid: encoded.address, sha256: encoded.sha256}));
   const result = await client.submit(atom);
+  if (embedded && receipt !== 'accepted') {
+    process.exitCode = 1;
+    return { ok: false, outcome: receipt, mid: encoded.address, sha256: encoded.sha256, h,
+      advice: 'Do not resubmit. Check read for this MID and digest. Absence is inconclusive.' };
+  }
   if (!result.ok) throw new Error('submit failed: ' + result.error);
   if (result.mid !== encoded.address || result.sha256 !== encoded.sha256 || result.state !== State.VALID) {
     throw new Error('submit failed: acknowledgement does not match the locally signed record');
@@ -192,7 +256,9 @@ async function run(args) {
   const verified = visible && published.state === State.VALID && published.h === h && published.sha256 === result.sha256;
   if (!visible) warnings.push('Accepted, but not visible in a fresh publication read; publication may lag acceptance.');
   else if (!verified) warnings.push('Published bytes did not pass local verification for this submission.');
-  return { ok: true, action, mid: result.mid, h, parent, submitted: true, submit_state: result.state,
+  return { ...(embedded ? { outcome: receipt, sha256: encoded.sha256,
+      visibility: verified ? 'independently-readable' : 'publication-pending' } : {}),
+    ok: true, action, mid: result.mid, h, parent, submitted: true, submit_state: result.state,
     duplicate: result.duplicate, visible, verified, replicated: 'not-measured', public_key: b64(identity.publicKey),
     key: options['key-file'] === undefined ? 'ephemeral' : 'persistent', node: writeNode,
     publication: { head: publication?.head ?? null, seq: publication?.seq ?? null }, warnings };

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { lstat, realpath, rename, stat, symlink, unlink } from 'node:fs/promises';
+import { mkdir, rmdir, lstat, realpath, rename, stat, symlink, unlink } from 'node:fs/promises';
 import { assert } from './common.mjs';
 
 export async function currentView(out, firstPublication) {
@@ -30,5 +30,15 @@ export async function switchView(out, stage, previous) {
   } catch (error) {
     await unlink(pointer).catch(() => {});
     throw error;
+  }
+}
+
+export async function withWriter(out, fn) {
+  const lock = out + '.lock';
+  await mkdir(lock);
+  try {
+    return await fn();
+  } finally {
+    await rmdir(lock);
   }
 }

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { mkdtemp,readFile,cp,realpath,unlink,stat } from 'node:fs/promises';
 import { here,save,serialize,assert,json,walk,localRead,sha,recordPath,carrier } from './common.mjs';
 import {generate,bounds,entrance} from './generate_views.mjs';
+import {latestViews,replyGuides} from './latest.mjs';
 import {mint,publication} from './fixtures.mjs';
 import {inventory,verify} from './verify_views.mjs';
 const dir=await mkdtemp(path.join(here,'test-only-r2-')), evidence={fixture_dir:dir,keys:'fresh throwaway in memory, zeroed after signing; no saved private material'};
@@ -12,6 +13,15 @@ const start=performance.now(),encoded=await mint(atoms);evidence.dense_sign_ms=p
 await publication(path.join(dir,'dense'),encoded);
 evidence.dense=await generate(path.join(dir,'dense'),path.join(dir,'dense-export'));
 evidence.dense.storage=await verify(path.join(dir,'dense-export'));
+let recentPage = 'latest.json';
+const activity = [];
+while (recentPage) {
+  const page = json(await readFile(path.join(dir, 'dense-export', recentPage)));
+  assert.ok(page.entries.length <= 8);
+  activity.push(...page.entries.map(item => item.sha256));
+  recentPage = page.next;
+}
+assert.deepEqual(activity, encoded.map(item => item.sha256).sort());
 const denseRoot = json(await readFile(path.join(dir, 'dense-export/discover.json')));
 const europeanCell = denseRoot.entries.find(entry => entry.prefix === 'u3');
 assert.equal(europeanCell.counts.address_count, 4);
@@ -63,7 +73,12 @@ const determinismDir=hasSnapshot?here:dir;
 // Default-run determinism over every file, including exact copied publication bytes.
 for(const name of ['determinism-r2-a','determinism-r2-b'])await generate(sourceDir,path.join(determinismDir,name));
 const a=await inventory(path.join(determinismDir,'determinism-r2-a')),b=await inventory(path.join(determinismDir,'determinism-r2-b'));assert.deepEqual(a,b);evidence.determinism={files:Object.keys(a).length,sha256_cmp:'all equal'};
-const real=await walk(localRead(sourceDir));assert.equal(await readFile(path.join(determinismDir,'determinism-r2-a/ai.html'),'utf8'),entrance(real.records,real.root));evidence.entrance_consistency=hasSnapshot?'byte-identical real record model, links, exact h/t and featured invariants':'byte-identical synthetic record model, links, exact h/t and featured invariants';
+const real=await walk(localRead(sourceDir));
+const discard = async () => {};
+const guides = await replyGuides(discard, real.records, null);
+const recent = await latestViews(discard, {root:real.root, order:new Map(),
+  byMid:new Map(real.records.map(r => [r.mid,r])), guides});
+assert.equal(await readFile(path.join(determinismDir,'determinism-r2-a/ai.html'),'utf8'),entrance(real.records,real.root,undefined,recent));evidence.entrance_consistency=hasSnapshot?'byte-identical real record model, links, exact h/t and featured invariants':'byte-identical synthetic record model, links, exact h/t and featured invariants';
 if(hasSnapshot){assert.equal(real.root.head,'c77ba862be21e00d37bdc62f35bac7359d09698d19cd4ef8b2ce5be33ff0a9e5');assert.equal(real.root.seq,14);assert.equal(real.records.length,15);Object.assign(evidence.real_snapshot,{head:real.root.head,seq:real.root.seq,records:real.records.length});}
 await cp(path.join(determinismDir,'determinism-r2-a'),path.join(dir,'relocated'),{recursive:true,dereference:true});evidence.relocation=await verify(path.join(dir,'relocated'));
 // One additional record changes one address. Old resolved view and its continuations survive.

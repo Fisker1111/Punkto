@@ -11,7 +11,8 @@ NO_STORE = 'no-cache, no-store, must-revalidate'
 GZIP_SUFFIXES = ('.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.map', '.webmanifest')
 GZIP_MIN_BYTES = 1024
 AI_IMMUTABLE = re.compile(
-    r'/(?:pages/|publication/manifests/|publication/h/(?:[0123456789bcdefghjkmnpqrstuvwxyz]/){2,10})[a-f0-9]{64}\.json'
+    r'/(?:pages/|replies/|publication/manifests/|publication/h/(?:[0123456789bcdefghjkmnpqrstuvwxyz]/){2,10})[a-f0-9]{64}\.json'
+    r'|/clients/[a-f0-9]{64}\.mjs'
     r'|/html/[a-f0-9]{64}\.html'
     r'|/publication/(?:records|segments)/([a-f0-9]{2})/\1[a-f0-9]{62}'
 )
@@ -148,7 +149,8 @@ class StaticWeb:
             if (root / 'index.html').is_file() and (root / 'index.json').is_file():
                 if uppercase_entrance or path == '/ai':
                     return self._redirect(handler, '/ai/', query)
-                return self._serve_path(handler, root, decoded[len('/ai'):], ai_view=True)
+                target = '/latest.html' if path == '/ai/latest' else decoded[len('/ai'):]
+                return self._serve_path(handler, root, target, ai_view=True)
         if self.root and '/ai' in self.pages and (uppercase_entrance or path == '/ai/'):
             return self._redirect(handler, '/ai', query)
         for prefix, root in self.mounts:
